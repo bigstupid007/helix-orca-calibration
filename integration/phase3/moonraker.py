@@ -24,6 +24,10 @@ class MoonrakerError(RuntimeError):
     pass
 
 
+class PrinterBusy(MoonrakerError):
+    pass
+
+
 class Voron:
     def __init__(self, host, hostname, version):
         address = IPv4Address(host)
@@ -67,7 +71,7 @@ class Voron:
                 or snapshot["extruder"]["target"] != 0 or snapshot["heater_bed"]["target"] != 0
                 or queue["queued_jobs"]
             ):
-                raise MoonrakerError("The Voron is busy, heating, or has a queued job.")
+                raise PrinterBusy("The Voron is busy, heating, or has a queued job.")
         return snapshot["print_stats"]
 
     def history(self):

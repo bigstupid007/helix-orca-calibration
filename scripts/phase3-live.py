@@ -22,7 +22,7 @@ from integration.phase3.history import (
     AwaitingStatus, FILE_SUFFIX, MAX_FILE_SIZE, JobIdentityError, OpenWitness, QualifiedFile, WorkWitness,
     qualify_file,
 )
-from integration.phase3.moonraker import IDLE, SCHEMA, MoonrakerError, Voron
+from integration.phase3.moonraker import IDLE, SCHEMA, MoonrakerError, PrinterBusy, Voron
 
 
 STATE = Path.home() / ".local/state/helix-orca-calibration/phase3"
@@ -245,20 +245,30 @@ class Run:
                 raise JobIdentityError("A physical Start was seen before the screen's Ready receipt.")
             if exact_screen and screen["phase"] == "verified":
                 self.record(screen_ready=True)
+        if self.state.get("screen_ready") and not self.state.get("owner_ready_seen"):
+            if exact_screen and screen["phase"] == "ready":
+                self.record(owner_ready_seen=True)
+            elif stats["state"] not in IDLE or metadata.get("job_id") is not None or witness.opens or work.starts:
+                raise AwaitingStatus("Waiting for the owner's Ready screen receipt after the observed Start.")
         if not started or stats["state"] in ("printing", "paused"):
             observed = file.observe_start(history, stats, metadata)
             if started and observed != started:
+                if observed is None and metadata.get("job_id") is None:
+                    raise AwaitingStatus("Waiting for the known execution's metadata link.")
                 raise JobIdentityError("The running execution no longer matches the observed job.")
             if observed:
-                if not self.state.get("screen_ready"):
-                    raise JobIdentityError("Moonraker has no confirmed pre-Start screen binding.")
+                if not self.state.get("owner_ready_seen"):
+                    raise JobIdentityError("Moonraker has no confirmed owner-visible Ready receipt.")
                 if witness.opens != 1 or not witness.selected or work.starts != 1:
                     return "Waiting for Klipper's independent file-open and execution receipts."
                 self.record(phase="printing", started=observed)
                 self.event("printing", history_job_id=observed)
                 return "The exact physical execution has a new Moonraker history ID."
             if stats["state"] in IDLE:
-                self.voron.status(idle=True)
+                try:
+                    self.voron.status(idle=True)
+                except PrinterBusy as busy:
+                    raise AwaitingStatus("The printer state changed while rechecking Ready.") from busy
                 self.event("ready", owner_ready=self.state.get("screen_ready") is True)
             return "Waiting for the owner's stock HelixScreen Print action."
         uid = file.confirm_completion(started, history, self.voron.job(started), stats, metadata,
@@ -273,7 +283,7 @@ class Run:
             raise JobIdentityError("Helix and Moonraker disagree on the completed artifact.")
         if screen.get("history_job_id") not in (None, uid):
             raise JobIdentityError("Helix recorded a different physical execution.")
-        if screen["phase"] in ("verified", "ready", "printing", "complete"):
+        if screen["phase"] in ("ready", "printing", "complete"):
             self.record(phase="complete", completion_uid=uid)
             self.event("complete", history_job_id=uid, history_verified=True)
             return "The same physical job completed. Waiting for the owner's temperature choice."

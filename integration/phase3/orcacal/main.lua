@@ -160,13 +160,13 @@ local function receive(agent, msg)
     if not same_job(msg) then return end
     if phase == "ready" and (run.phase == "requested" or run.phase == "verified" or run.phase == "ready") then
         accept_ready(msg)
-    elseif phase == "printing" and (run.phase == "verified" or run.phase == "ready") and same_file(msg)
+    elseif phase == "printing" and run.phase == "ready" and same_file(msg)
             and has_job_id(msg.history_job_id) then
         run.history_job_id = msg.history_job_id
         save("printing", "Moonraker identified the running Temperature print.")
     elseif phase == "complete" and same_file(msg) and has_job_id(msg.history_job_id)
             and msg.history_verified == true
-            and (run.phase == "verified" or run.phase == "ready" or run.phase == "printing" or run.phase == "complete") then
+            and (run.phase == "ready" or run.phase == "printing" or run.phase == "complete") then
         if run.history_job_id and run.history_job_id ~= msg.history_job_id then return end
         fresh_connection()
         if run.phase ~= "complete" then

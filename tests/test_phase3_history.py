@@ -76,6 +76,10 @@ class Phase3HistoryTests(unittest.TestCase):
         with self.assertRaises(AwaitingStatus):
             self.file.observe_start(listing(COMPLETE, PREVIOUS), PRINTING, ACTIVE_METADATA)
         with self.assertRaises(AwaitingStatus):
+            self.file.observe_start(listing(FRESH_JOB, PREVIOUS), {"state": "standby"}, ACTIVE_METADATA)
+        with self.assertRaises(AwaitingStatus):
+            self.file.observe_start(listing(PREVIOUS), PRINTING, READY_METADATA)
+        with self.assertRaises(AwaitingStatus):
             self.complete(rows=listing(FRESH_JOB, PREVIOUS), direct=FRESH_JOB)
         self.assertEqual(self.complete(), "00002B")
 

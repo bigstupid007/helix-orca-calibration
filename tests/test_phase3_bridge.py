@@ -5,9 +5,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock
 
-from integration.phase3.history import JobIdentityError, OpenWitness, WorkWitness, qualify_file
+from integration.phase3.history import AwaitingStatus, JobIdentityError, OpenWitness, WorkWitness, qualify_file
+from integration.phase3.moonraker import PrinterBusy
 from test_phase3_history import (
-    ACTIVE_METADATA, COMPLETE, COMPLETE_STATS, DATA, DIGEST, FILE, PREVIOUS, READY_METADATA,
+    ACTIVE_METADATA, COMPLETE, COMPLETE_STATS, DATA, DIGEST, FILE, FRESH_JOB, PREVIOUS, PRINTING, READY_METADATA,
     buffer, event, listing,
 )
 
@@ -69,8 +70,18 @@ class BridgePreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "existing journal"):
             BRIDGE.Run(self.path)
 
+    def test_busy_second_idle_read_suppresses_ready_without_blocking_watch(self):
+        self.run.record(screen_ready=True)
+        self.run.voron.screen.return_value = self.screen("ready")
+        self.run.voron.status.side_effect = [
+            {"state": "standby", "filename": ""}, PrinterBusy("printing"),
+        ]
+        self.assertIn("changed", self.run.tick())
+        self.assertEqual(BRIDGE.load(self.run.journal)["phase"], "ready")
+        self.run.voron.event.assert_not_called()
+
     def test_failure_or_wrong_native_uid_cannot_publish_completion(self):
-        self.run.record(screen_ready=True, started="00002B")
+        self.run.record(screen_ready=True, owner_ready_seen=True, started="00002B")
         self.run.voron.status.return_value = COMPLETE_STATS
         self.run.voron.history.return_value = listing(COMPLETE, PREVIOUS)
         self.run.voron.job.return_value = COMPLETE
@@ -88,6 +99,24 @@ class BridgePreflightTests(unittest.TestCase):
             with self.assertRaises(JobIdentityError):
                 self.run.observe(self.screen(phase, **values))
         self.run.voron.event.assert_not_called()
+
+    def test_hidden_ack_is_only_eligibility_and_start_waits_for_visible_ready(self):
+        self.run.record(screen_ready=True)
+        self.run.voron.status.return_value = PRINTING
+        self.run.voron.metadata.return_value = ACTIVE_METADATA
+        self.run.voron.history.return_value = listing(FRESH_JOB, PREVIOUS)
+        self.run.voron.gcode_responses.return_value = buffer(
+            *self.store["gcode_store"], event(11, f"File opened:{FILE} Size:{len(DATA)}"),
+            event(12, "File selected"),
+        )
+        self.log += b"Starting SD card print (position 0)\n"
+        with self.assertRaisesRegex(AwaitingStatus, "Ready screen receipt"):
+            self.run.observe(self.screen("verified"))
+        self.assertNotIn("started", BRIDGE.load(self.run.journal))
+        self.run.voron.event.assert_not_called()
+        self.run.observe(self.screen("ready"))
+        self.assertIs(self.run.state["owner_ready_seen"], True)
+        self.assertEqual(self.run.state["started"], "00002B")
 
     def test_reconcile_only_reads_previous_delivery(self):
         self.run.record(phase="done", completion_uid="00002B", value=270)

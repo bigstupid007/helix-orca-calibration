@@ -12,6 +12,7 @@ MAX_FILE_SIZE = 8 * 1024 * 1024
 FILE_SUFFIX = re.compile(r"phase3-[0-9a-f]{32}-[1-9][0-9]{0,2}-([0-9a-f]{64})\.gcode")
 JOB_UID = re.compile(r"[0-9A-F]{6,16}")
 ACTIVE_STATES = ("printing", "paused")
+IDLE_STATES = ("standby", "complete", "cancelled")
 HISTORY_LIMIT = 64
 STORE_LIMIT = 256
 FILE_OPEN = re.compile(r"File opened:(.*) Size:([0-9]+)")
@@ -216,10 +217,14 @@ class QualifiedFile:
         self.check_file(metadata)
         row = self._job(history)
         if row is None:
+            if print_stats.get("state") in ACTIVE_STATES and print_stats.get("filename") == self.name:
+                raise AwaitingStatus("Waiting for Moonraker to record the matching physical Start.")
             return None
         active = print_stats.get("state") in ACTIVE_STATES and print_stats.get("filename") == self.name
         if row.get("status") == "completed" and active:
             raise AwaitingStatus("Waiting for Klipper and Moonraker to agree that the observed execution ended.")
+        if row.get("status") == "in_progress" and print_stats.get("state") in IDLE_STATES:
+            raise AwaitingStatus("Waiting for Klipper to report the recorded physical Start.")
         if (
             row.get("status") != "in_progress"
             or not active
