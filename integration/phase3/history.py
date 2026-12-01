@@ -231,7 +231,7 @@ class QualifiedFile:
         ):
             raise JobIdentityError("The calibrated file was not observed running.")
         if metadata.get("job_id") is None:
-            return None
+            raise AwaitingStatus("Waiting for the observed Start's Moonraker metadata UID.")
         if metadata["job_id"] != row["job_id"]:
             raise JobIdentityError("Live Moonraker file metadata names a different execution.")
         return row["job_id"]

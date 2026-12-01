@@ -24,7 +24,8 @@ named disposable Voron machine, process and filament presets and the
 approved material-specific range. It restores the temporary calibration
 settings and reopens the disposable origin before publishing a local receipt.
 A verified return can change only the original slot's normal nozzle
-temperature. Saved settings and the original first-layer setting are checked
+temperature for the active extrusion variant. Its other variants, saved
+settings and the original first-layer setting are checked
 after the edit. The preset edit remains unsaved. The journal consumes the
 return and distinguishes a historical acknowledgment from a live unsaved edit.
 If the best band is the original nozzle temperature, it records the owner's

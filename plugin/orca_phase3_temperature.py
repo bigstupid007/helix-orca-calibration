@@ -12,6 +12,7 @@
 # ///
 """Native Phase 3 Temperature capability for isolated copies of the Voron presets."""
 
+import csv
 import hashlib
 import json
 import os
@@ -92,6 +93,37 @@ def validate_message(message, authority):
 
 def same_artifact(message, ready):
     return all(message.get(key) == ready[key] for key in ("digest", "file", "bytes"))
+
+
+def temperature_variant(snapshot):
+    filament = snapshot["edited"]["filament"]
+    value = filament.get(RESULT_KEY)
+    if not isinstance(value, str):
+        raise RuntimeError("The native filament temperature vector is unavailable.")
+    temperatures = value.split(",")
+    if any(not re.fullmatch(r"[0-9]{2,3}", value) for value in temperatures):
+        raise RuntimeError("The native filament temperature vector is unavailable.")
+    if len(temperatures) == 1:
+        return temperatures, 0
+    printer = snapshot["edited"]["printer"]
+    try:
+        variants = next(csv.reader([filament["filament_extruder_variant"]], delimiter=";", strict=True))
+        active = next(csv.reader([printer["printer_extruder_variant"]], delimiter=";", strict=True))
+    except (csv.Error, KeyError) as error:
+        raise RuntimeError("The native printer and filament variant names are unavailable.") from error
+    if len(active) != 1 or len(variants) != len(temperatures) or variants.count(active[0]) != 1:
+        raise RuntimeError("The originating printer variant did not identify one filament temperature.")
+    return temperatures, variants.index(active[0])
+
+
+def material_limit(snapshot, key, count, index):
+    value = snapshot["edited"]["filament"].get(key)
+    if not isinstance(value, str):
+        raise RuntimeError("The disposable filament temperature range is unavailable.")
+    values = value.split(",")
+    if len(values) not in (1, count) or not all(re.fullmatch(r"[0-9]{2,3}", v) for v in values):
+        raise RuntimeError("The disposable filament temperature range is unavailable.")
+    return int(values[index] if len(values) > 1 else values[0])
 
 
 class RoundTrip:
@@ -252,8 +284,13 @@ class RoundTrip:
         preset = initial["names"]["filament"]
         if [slot for slot, selection in original_slots.items() if selection == preset] != [str(ORIGIN_SLOT)]:
             raise RuntimeError("The originating disposable preset must be assigned exclusively to slot 1.")
-        self.record(origin=initial, origin_slots=original_slots)
+        temperatures, variant = temperature_variant(initial)
         start, end = request["start"], request["end"]
+        low = material_limit(initial, "nozzle_temperature_range_low", len(temperatures), variant)
+        high = material_limit(initial, "nozzle_temperature_range_high", len(temperatures), variant)
+        if not low <= end < start <= high:
+            raise RuntimeError("The requested tower exceeds the selected disposable filament's range.")
+        self.record(origin=initial, origin_slots=original_slots)
         exported_path = self.storage / f"phase3-{request['job']}.gcode"
         generation = self.call(
             "calibration_generate_test", test="temperature", start=start, end=end,
@@ -295,7 +332,7 @@ class RoundTrip:
             phase="ready", digest=digest, bytes=len(gcode), export=exported_path.name,
             file=f"phase3-{request['job']}-{digest}.gcode",
             preset=preset, printer=initial["names"]["printer"],
-            current=initial["edited"]["filament"][RESULT_KEY], layers=plates[0]["layers"],
+            current=temperatures[variant], layers=plates[0]["layers"],
             message=f"Native tower ready. Original settings restored for {preset}.",
         )
 
@@ -379,7 +416,8 @@ class RoundTrip:
             return "Waiting for the original isolated project. The result is held."
         if self.slots() != ready["origin_slots"] or self.target() != expected or self.snapshot() != origin:
             raise RuntimeError("The originating slot or preset settings changed. Result refused.")
-        if str(value) == origin["edited"]["filament"][RESULT_KEY]:
+        temperatures, variant = temperature_variant(origin)
+        if str(value) == temperatures[variant]:
             self.record(phase="unchanged", value=value, history_job_id=uid,
                         message=f"{expected} already uses {value}°C.")
             return self.publish(live=False)
@@ -390,13 +428,15 @@ class RoundTrip:
             or self.slots() != ready["origin_slots"] or self.snapshot() != origin
         ):
             raise RuntimeError("Orca bound a different or changed origin. Result refused.")
-        transaction.set(RESULT_KEY, str(value))
+        temperatures[variant] = str(value)
+        updated = ",".join(temperatures)
+        transaction.set(RESULT_KEY, updated)
         self.record(phase="applying", value=value, history_job_id=uid, message="Checking the native edit.")
         if self.is_closed():
             raise RuntimeError("Orca closed before the edit could be confirmed.")
         result = transaction.commit()
         after = self.snapshot()
-        edited = dict(origin["edited"]["filament"], **{RESULT_KEY: str(value)})
+        edited = dict(origin["edited"]["filament"], **{RESULT_KEY: updated})
         if (
             result.target_name != expected or result.slot_number != ORIGIN_SLOT
             or list(result.keys) != [RESULT_KEY] or result.slot_assignment_changed
@@ -450,15 +490,19 @@ class RoundTrip:
         value = str(self.journal["value"])
         try:
             current = self.snapshot()
-            saved = current["saved"]["filament"][RESULT_KEY]
-            edited = current["edited"]["filament"][RESULT_KEY]
+            original_values, variant = temperature_variant(origin)
+            current_values, current_variant = temperature_variant(current)
+            saved_values = current["saved"]["filament"][RESULT_KEY].split(",")
             if (
                 current["names"]["filament"] != origin["names"]["filament"]
-                or not all(isinstance(item, str) for item in (edited, saved))
-                or (saved not in (origin["saved"]["filament"][RESULT_KEY], value))
+                or current_variant != variant
+                or len(current_values) != len(original_values)
+                or len(saved_values) != len(original_values)
+                or saved_values[variant] not in (original_values[variant], value)
             ):
                 raise RuntimeError("The originating context is no longer available.")
-        except (orca.host.tools.ToolError, RuntimeError, KeyError):
+            saved, edited = saved_values[variant], current_values[variant]
+        except (orca.host.tools.ToolError, RuntimeError, KeyError, csv.Error):
             return self.publish(live=None, message="Result already delivered. Current unsaved state is unavailable.")
         if edited != value or saved == value:
             return self.publish(live=False, message="Result already delivered. The unsaved edit is absent in this Orca session.")

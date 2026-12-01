@@ -84,7 +84,8 @@ class Phase3HistoryTests(unittest.TestCase):
         self.assertEqual(self.complete(), "00002B")
 
     def test_missing_live_metadata_link_waits_and_wrong_uid_refuses(self):
-        self.assertIsNone(self.file.observe_start(listing(FRESH_JOB, PREVIOUS), PRINTING, READY_METADATA))
+        with self.assertRaisesRegex(AwaitingStatus, "metadata UID"):
+            self.file.observe_start(listing(FRESH_JOB, PREVIOUS), PRINTING, READY_METADATA)
         with self.assertRaisesRegex(JobIdentityError, "different execution"):
             self.file.observe_start(listing(FRESH_JOB, PREVIOUS), PRINTING,
                                     dict(ACTIVE_METADATA, job_id="00002C"))

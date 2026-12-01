@@ -118,3 +118,32 @@ class Phase3OrcaTests(unittest.TestCase):
         self.assertEqual(self.proof.journal["phase"], "unchanged")
         self.assertEqual(self.proof.journal["history_job_id"], "00002C")
         self.assertEqual(self.snapshot, self.origin)
+
+    def test_only_the_active_extrusion_variant_changes(self):
+        self.origin["edited"]["printer"] = {"printer_extruder_variant": '"Direct Drive Standard"'}
+        filament = self.origin["edited"]["filament"]
+        filament.update(nozzle_temperature="260,257,265", nozzle_temperature_initial_layer="264,257,263",
+                        filament_extruder_variant='"Direct Drive Standard";"High Flow";"Bowden"')
+        self.origin["saved"] = deepcopy(self.origin["edited"])
+        self.snapshot = deepcopy(self.origin)
+
+        def commit():
+            result = self.commit()
+            self.snapshot["edited"]["filament"]["nozzle_temperature"] = "270,257,265"
+            return result
+
+        self.tx.commit.side_effect = commit
+        self.assertIn("modified and unsaved", self.proof.apply(self.result))
+        self.tx.set.assert_called_once_with("nozzle_temperature", "270,257,265")
+        self.assertEqual(self.snapshot["edited"]["filament"]["nozzle_temperature_initial_layer"], "264,257,263")
+        self.assertEqual(self.snapshot["saved"], self.origin["saved"])
+        self.assertIs(self.plugin.read_record(self.proof.storage / "orca.json")["live"], True)
+
+    def test_missing_active_variant_refuses_before_native_write(self):
+        self.origin["edited"]["printer"] = {"printer_extruder_variant": '"Bowden"'}
+        self.origin["edited"]["filament"].update(
+            nozzle_temperature="260,257", filament_extruder_variant='"Standard";"High Flow"')
+        self.snapshot = deepcopy(self.origin)
+        with self.assertRaisesRegex(RuntimeError, "did not identify one filament temperature"):
+            self.proof.apply(self.result)
+        self.begin.assert_not_called()

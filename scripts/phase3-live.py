@@ -260,7 +260,7 @@ class Run:
                 if not self.state.get("owner_ready_seen"):
                     raise JobIdentityError("Moonraker has no confirmed owner-visible Ready receipt.")
                 if witness.opens != 1 or not witness.selected or work.starts != 1:
-                    return "Waiting for Klipper's independent file-open and execution receipts."
+                    raise AwaitingStatus("Start is observed. Waiting for its independent Klipper receipts.")
                 self.record(phase="printing", started=observed)
                 self.event("printing", history_job_id=observed)
                 return "The exact physical execution has a new Moonraker history ID."
