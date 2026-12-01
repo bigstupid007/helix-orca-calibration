@@ -147,3 +147,16 @@ class Phase3OrcaTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "did not identify one filament temperature"):
             self.proof.apply(self.result)
         self.begin.assert_not_called()
+
+    def test_historical_ack_does_not_retarget_the_same_variant_index(self):
+        self.origin["edited"]["printer"] = {"printer_extruder_variant": '"Standard"'}
+        filament = self.origin["edited"]["filament"]
+        filament.update(nozzle_temperature="260,257", filament_extruder_variant='"Standard";"High Flow"')
+        self.origin["saved"] = deepcopy(self.origin["edited"])
+        self.snapshot = deepcopy(self.origin)
+        self.proof.journal = dict(self.ready, phase="applied", value=270, message="Historical edit.")
+        self.snapshot["edited"]["printer"]["printer_extruder_variant"] = '"Bowden"'
+        self.snapshot["edited"]["filament"].update(
+            nozzle_temperature="270,257", filament_extruder_variant='"Bowden";"High Flow"')
+        self.assertIn("unavailable", self.proof.historical_status())
+        self.assertIsNone(self.plugin.read_record(self.proof.storage / "orca.json")["live"])

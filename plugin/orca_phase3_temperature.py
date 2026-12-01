@@ -496,6 +496,10 @@ class RoundTrip:
             if (
                 current["names"]["filament"] != origin["names"]["filament"]
                 or current_variant != variant
+                or current["edited"].get("printer", {}).get("printer_extruder_variant")
+                != origin["edited"].get("printer", {}).get("printer_extruder_variant")
+                or current["edited"]["filament"].get("filament_extruder_variant")
+                != origin["edited"]["filament"].get("filament_extruder_variant")
                 or len(current_values) != len(original_values)
                 or len(saved_values) != len(original_values)
                 or saved_values[variant] not in (original_values[variant], value)
