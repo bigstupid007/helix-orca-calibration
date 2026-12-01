@@ -216,6 +216,15 @@ class RoundTripTests(unittest.TestCase):
         self.assertIs(receipt["live"], False)
         self.assertEqual(self.commits, 1)
 
+    def test_historical_readback_keeps_live_result_after_an_unrelated_edit(self):
+        self.message(self.generate())
+        self.proof.tick()
+        self.edited["edited"]["filament"]["filament_flow_ratio"] = "0.96"
+        self.proof.tick()
+        receipt = self.plugin.read_record(self.proof.storage / "orca.json")
+        self.assertIs(receipt["live"], True)
+        self.assertEqual(self.commits, 1)
+
     def test_interrupted_commit_is_never_replayed(self):
         self.message(self.generate())
         self.proof.record(phase="applying")

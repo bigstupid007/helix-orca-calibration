@@ -225,7 +225,7 @@ local function tick()
             and same_file(message) and message.value == run.value then
         local delivery
         if message.live == true then
-            delivery = run.preset .. " · " .. run.value .. "°C · modified and unsaved in Orca."
+            delivery = run.preset .. " · " .. run.value .. "°C · last confirmed unsaved in Orca."
         elseif message.live == false then
             delivery = "Orca received the result earlier. Its current unsaved edit is absent."
         else

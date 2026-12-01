@@ -392,15 +392,20 @@ class RoundTrip:
 
     def historical_status(self):
         origin = self.journal["origin"]
-        expected = {**origin["edited"]["filament"], RESULT_KEY: str(self.journal["value"])}
+        value = str(self.journal["value"])
         try:
             current = self.snapshot()
-            if current["names"] != origin["names"] or current["saved"] != origin["saved"]:
+            saved = current["saved"]["filament"][RESULT_KEY]
+            edited = current["edited"]["filament"][RESULT_KEY]
+            if (
+                current["names"]["filament"] != origin["names"]["filament"]
+                or not all(isinstance(item, str) for item in (edited, saved))
+                or (saved not in (origin["saved"]["filament"][RESULT_KEY], value))
+            ):
                 raise RuntimeError("The originating context is no longer available.")
-        except (orca.host.tools.ToolError, RuntimeError):
+        except (orca.host.tools.ToolError, RuntimeError, KeyError):
             return self.publish(live=None, message="Result already delivered. Current unsaved state is unavailable.")
-        live = current["edited"]["filament"] == expected
-        if not live:
+        if edited != value or saved == value:
             return self.publish(live=False, message="Result already delivered. The unsaved edit is absent in this Orca session.")
         return self.publish(live=True)
 
