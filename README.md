@@ -1,5 +1,13 @@
 # Helix-Orca Calibration
 
+## Issue #17 — Phase 2 offline Temperature round trip
+
+The Founder authorized a Temperature-only experiment using native HelixScreen
+1.1.1, the isolated Orca nightly and a stock mock printer. The
+[Phase 2 proof guide](docs/HELIX_ORCA_PHASE2.md) identifies the candidate,
+targets and acceptance checks. [Issue #17](https://github.com/bigstupid007/helix-orca-calibration/issues/17)
+tracks the paired runtime evidence.
+
 ## Issue #16 — Windows Orca Phase 1 experiment
 
 The November 30, 2026 Phase 1 authorization covers two offline actions in a

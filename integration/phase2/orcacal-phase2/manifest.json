@@ -1,0 +1,23 @@
+{
+  "id": "orcacal-phase2",
+  "name": "Orca Calibration (offline)",
+  "version": "0.1.0",
+  "author": "Helix-Orca Calibration",
+  "description": "Prepare and complete a Temperature tower with the isolated Orca and Helix mock.",
+  "helix_version": ">=1.1.1",
+  "permissions": [
+    "moonraker_write",
+    "storage"
+  ],
+  "widgets": [
+    {
+      "id": "orcacal-phase2__tile",
+      "name": "Orca Calibration",
+      "icon": "tune",
+      "description": "Choose and open a calibration",
+      "component": "orcacal-phase2__tile",
+      "colspan": 3,
+      "rowspan": 2
+    }
+  ]
+}

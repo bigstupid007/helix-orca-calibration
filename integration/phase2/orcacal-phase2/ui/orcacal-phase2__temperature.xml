@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<component>
+  <view name="orcacal-phase2__temperature" extends="overlay_panel" title="Temperature" bg_color="#screen_bg">
+    <lv_obj name="orcacal-phase2__content" width="100%" flex_grow="1" flex_flow="column" scrollable="true"
+            style_pad_all="#space_md" style_pad_gap="#space_md" style_bg_opa="0" style_border_width="0">
+      <ui_card width="100%" height="content" flex_flow="column" style_pad_all="#space_md" style_pad_gap="#space_xs">
+        <text_body width="100%" bind_text="orcacal-phase2__context" long_mode="wrap"/>
+        <text_small width="100%" bind_text="orcacal-phase2__file_label" long_mode="wrap" style_text_color="#text_muted"/>
+        <text_small name="orcacal-phase2__status_line" width="100%" bind_text="orcacal-phase2__status" long_mode="wrap"/>
+      </ui_card>
+      <ui_card width="100%" height="content" flex_flow="column" style_pad_all="#space_md" style_pad_gap="#space_sm">
+        <bind_flag_if_eq subject="orcacal-phase2__can_prepare" flag="hidden" ref_value="0"/>
+        <text_heading width="100%" text="Temperature range"/>
+        <lv_obj width="100%" height="content" flex_flow="row" scrollable="false"
+                style_bg_opa="0" style_border_width="0" style_pad_all="0" style_pad_gap="#space_sm">
+          <lv_obj width="0" flex_grow="1" height="content" flex_flow="column" scrollable="false"
+                  style_bg_opa="0" style_border_width="0">
+            <text_small text="Start"/>
+            <lv_dropdown name="orcacal-phase2__start_temp" width="100%"
+                         options="195°C&#10;200°C&#10;205°C&#10;210°C&#10;215°C&#10;220°C&#10;225°C&#10;230°C&#10;235°C&#10;240°C&#10;245°C"
+                         bind_value="orcacal-phase2__start_index"/>
+          </lv_obj>
+          <lv_obj width="0" flex_grow="1" height="content" flex_flow="column" scrollable="false"
+                  style_bg_opa="0" style_border_width="0">
+            <text_small text="End"/>
+            <lv_dropdown name="orcacal-phase2__end_temp" width="100%"
+                         options="195°C&#10;200°C&#10;205°C&#10;210°C&#10;215°C&#10;220°C&#10;225°C&#10;230°C&#10;235°C&#10;240°C&#10;245°C"
+                         bind_value="orcacal-phase2__end_index"/>
+          </lv_obj>
+        </lv_obj>
+        <lv_button name="orcacal-phase2__prepare" width="100%" height="#button_height"
+                   style_bg_color="#primary" style_radius="#border_radius">
+          <event_cb trigger="clicked" callback="plugin_event" user_data="orcacal-phase2__prepare"/>
+          <text_body align="center" text="Prepare tower" style_text_color="#text_on_primary"/>
+        </lv_button>
+      </ui_card>
+      <lv_button name="orcacal-phase2__start" width="100%" height="#button_height"
+                 style_bg_color="#primary" style_radius="#border_radius">
+        <bind_flag_if_eq subject="orcacal-phase2__can_start" flag="hidden" ref_value="0"/>
+        <event_cb trigger="clicked" callback="plugin_event" user_data="orcacal-phase2__start"/>
+        <text_body align="center" text="Start mock print" style_text_color="#text_on_primary"/>
+      </lv_button>
+      <lv_button name="orcacal-phase2__pick" width="100%" height="#button_height">
+        <bind_flag_if_eq subject="orcacal-phase2__can_pick" flag="hidden" ref_value="0"/>
+        <event_cb trigger="clicked" callback="plugin_event" user_data="orcacal-phase2__pick"/>
+        <text_body align="center" text="Pick result"/>
+      </lv_button>
+    </lv_obj>
+  </view>
+</component>

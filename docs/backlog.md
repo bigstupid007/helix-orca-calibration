@@ -1,5 +1,11 @@
 # Backlog
 
+## In progress — Issue #17 Phase 2 Temperature
+
+[Issue #17](https://github.com/bigstupid007/helix-orca-calibration/issues/17)
+tracks the Founder-authorized offline round trip and its paired Windows and
+Helix 1.1.1 acceptance evidence. See the [Phase 2 proof guide](HELIX_ORCA_PHASE2.md).
+
 ## Validated — Issue #16 Orca Phase 1 experiment
 
 [Issue #16](https://github.com/bigstupid007/helix-orca-calibration/issues/16)

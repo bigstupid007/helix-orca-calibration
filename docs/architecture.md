@@ -1,5 +1,13 @@
 # Architecture
 
+## Issue #17 Helix–Orca Phase 2 experiment
+
+The native Helix chooser requests an Orca-generated Temperature tower, starts
+the exact prepared artifact on an isolated mock, and returns the selected
+result through durable file receipts. The Orca Script plugin restores the
+original disposable preset settings before accepting an exact-job result.
+See the [Phase 2 candidate and runtime boundaries](HELIX_ORCA_PHASE2.md).
+
 ## Issue #16 Orca Phase 1 experiment
 
 The experimental plugin runs inside the isolated Windows nightly. Its Script

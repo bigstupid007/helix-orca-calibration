@@ -1,5 +1,12 @@
 # Findings
 
+## Issue #17 Helix 1.1.1 mock
+
+The 1.1.1 developer binary includes the stock mock and native test controls.
+The Phase 1 native G-code fixture reached the actual mock’s Start, matching
+printing filename and completed Temperature picker. The
+[Phase 2 proof guide](HELIX_ORCA_PHASE2.md) explains the separate Spare gate.
+
 ## Issue #16 Orca Phase 1 evidence
 
 The [Phase 1 proof record](ORCA_PHASE1_PROOF.md) records a Windows pass on
