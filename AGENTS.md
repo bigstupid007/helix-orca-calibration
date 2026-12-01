@@ -432,3 +432,24 @@ to make a pre-print snapshot identical. See `docs/ISSUE_12_ACCEPTANCE.md`.
 After governed closeout, **stop implementation**. The next activity is a fresh
 Founder-led review of the overall Helix–Orca product goal, not another build.
 Deferred work remains unapproved; do not launch a new feature or calibration.
+
+## Issue #18 Phase 3 architectural reset
+
+The Founder said “Phase 3 is authorized” on November 30, 2026 in the
+[architecture review](https://chatgpt.com/c/6b0cb208-0370-83e8-9fc7-6c81483588f3).
+[Issue #18](https://github.com/bigstupid007/helix-orca-calibration/issues/18)
+owns one owner-initiated native Temperature calibration on the actual
+Voron 2.4. Start from the completed Phase 2 proof at
+`8e1f4553989954046e5109fc5f29d2a97cfb27e6` and use the qualified Windows Orca
+nightly at `2aeb1488` on Spare with disposable copies of the actual presets.
+
+The approval covers the supported live transport, independently verified job
+identity, preflight, reversible installation, and returning the physical
+owner's selection to the originating disposable preset as a visible unsaved
+edit. Retain Phase 2's restoration, slot safety, duplicate and restart
+protections. Obtain an independent GPT-6.2 Astra review before physical
+Start. The owner alone starts the single physical test from HelixScreen.
+Stop on an unresolved safety or compatibility blocker or after verifying
+the one test's outcome. No automated Start or retry, upgrades, permanent
+profile edits, broad grants, old generator or coordinator, other calibration
+types, or merge fall within this approval.

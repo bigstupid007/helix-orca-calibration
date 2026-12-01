@@ -64,12 +64,29 @@ This freezes all three access scripts and their hashes in the user cache at
 never depends on an Issue-specific `/tmp` worktree. Repeat preparation verifies
 the existing bundle rather than overwriting altered files.
 
-Since no target-side execution channel exists yet, the first launch is an
-unavoidable owner-only action. In ordinary, unelevated PowerShell on Spare,
-fetch the prepared `spare-access.ps1` using the existing strictly verified LAN
-SSH connection and invoke that script block. The agent supplies the exact
-frozen path. Keep that window open. Do not ask the owner to configure SSH,
-install software, change a firewall, qualify Orca, or collect evidence.
+### Verified Spare launch
+
+The owner ran this exact command successfully in ordinary, unelevated
+PowerShell on Spare on November 30, 2026. The worker connected on the existing
+LAN SSH route and supported the paired Windows qualification.
+[Phase 2 evidence](https://github.com/bigstupid007/helix-orca-calibration/issues/17#issuecomment-7300861886)
+
+```powershell
+$worker = ssh -o BatchMode=yes -o StrictHostKeyChecking=yes dev@192.168.1.114 'cat /home/dev/.cache/helix-orca-calibration/windows-access/358ddd4b2d8955b904841210bd23f8d51f29c161caca1c0bf6a1aac7071ad3cc/spare-access.ps1'
+if ($LASTEXITCODE -eq 0) { & ([scriptblock]::Create(($worker -join "`n"))) }
+```
+
+Keep the PowerShell window open while the agent operates the isolated test.
+The worker runs only after the strict, batch-mode fetch succeeds. The exact
+PowerShell file SHA-256 is
+`e549dc51bb459d9ec5a4c714367c81a4496933e5810a5666f769d1e9af7eef06`.
+The agent can verify the frozen bundle with the repository's `prepare`
+command before giving the owner the entry point. If the bundle changes,
+verify and record its new path before using it.
+
+Launching on the signed-in Spare desktop is an owner-only step when no
+worker is connected. Once connected, the agent handles qualification,
+evidence and shutdown through the existing channel.
 
 If existing client authentication or host trust fails, stop and diagnose the
 specific failure; do not enable password fallback or relax host verification.
