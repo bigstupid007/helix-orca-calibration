@@ -2,8 +2,11 @@
 
 ## Issue #16 Orca Phase 1 evidence
 
-The [Phase 1 proof record](ORCA_PHASE1_PROOF.md) tracks the exact November 30
-nightly, source findings, local regressions and Windows observations.
+The [Phase 1 proof record](ORCA_PHASE1_PROOF.md) records a Windows pass on
+the November 30 nightly. The stock and plugin exports differ only in their
+generation timestamp. Native preset readbacks confirm unsaved 220°C targeting
+after an active preset switch, a safe stale-slot refusal, and the expected
+shared-slot edit. The normal profile fingerprint matched.
 
 ## Issue #1 verified HelixScreen baseline
 

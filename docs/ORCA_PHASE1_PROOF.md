@@ -7,6 +7,28 @@ starts at main revision `523bc5d21a83bb4fe555a17922ed1b28eeba8122`.
 and [draft PR #15](https://github.com/bigstupid007/helix-orca-calibration/pull/15)
 are historical records.
 
+## Windows result
+
+**Passed on Spare on November 30, 2026 (America/Chicago).** The stock UI and
+the reviewed plugin each exported a native three-band tower using the Creality
+Ender-3 V2 0.4 mm nozzle and 0.20 mm Standard process. The Windows
+G-code identifies OrcaSlicer 2.6.0-dev. The raw files differ only in the
+generation timestamp comment on line 2. All 30,743 executable commands,
+150 layer heights through 30 mm, and the three extrusion bands matched.
+
+| Check | Observed Windows result |
+| --- | --- |
+| Active selection switched from A to B | Apply returned to A in slot 1 and Orca's Material settings showed its unsaved asterisk and 220°C for other layers. A's first layer stayed 214°C. B stayed 205°C. |
+| Origin slot reassigned from A to B | Apply refused. Captures before and after the click show the same mappings, B at 205°C in both slots, unchanged saved values, the same active preset status and the same model ID. |
+| A assigned to both slots | Apply reported slots 1 and 2, and both slot readbacks showed the same unsaved 220°C edit. This case retained the temporary 225°C first-layer value set during native generation. |
+| Host permission | Declining Tools left activation disabled with zero capabilities. Consent enabled the one Script capability and only the explicit Tools grant. |
+| Preservation | The saved A and B test preset files matched their initial hashes. All 1,435 normal Orca settings and profile files matched their before and after aggregate hash. |
+
+The installed Python file matched the tested source at `dc4eba13` by SHA-256.
+Test edits were discarded after capturing the unsaved state. The isolated Orca
+and WebView2 processes exited, and the temporary test worker was stopped.
+[Structured Windows evidence](evidence/issue-16/windows.json).
+
 ## Target
 
 | Item | Identity |
@@ -91,10 +113,21 @@ slot assignments and nozzle-scaling setting for both export runs.
 python3 scripts/orca-phase1-compare.py native-ui.gcode plugin.gcode
 ```
 
-## Evidence status
+## Review and limits
 
-The portable archive and executable digests are verified on devbox. The
-plugin’s focused tests exercise the source-defined host contract with a test
-double. The Windows worker is currently disconnected. Native UI parity,
-real unsaved behavior, permission prompts and normal-profile preservation
-require the Windows run. Review and runtime receipts are tracked in Issue #16.
+The dependency-free suite passed 263 tests, including 20 focused Phase 1
+regressions. GPT-6.2 Astra independently passed the source review of the
+tested commit and corroborated the Windows artifacts, readbacks, screenshots,
+permission states, profile fingerprints and process shutdown.
+
+The scope is one portable Windows build, the recorded single-nozzle fixture,
+and a result association in one open plugin panel. The Tools grant remains a
+broad upstream permission. The native bindings expose the current slot mapping
+and a transaction check against it. They do not supply assignment history, so
+a switch away and back between observations falls outside the proof.
+
+During setup the primary Install control opened Orca's public plugin catalog
+before Local Install was selected. The proof ran in the signed-out isolated
+session with the network plugin unloaded and external MCP disabled. Raw exports
+and native captures are retained privately. Their digests are in the evidence
+report.

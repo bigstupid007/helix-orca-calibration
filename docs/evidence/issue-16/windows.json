@@ -1,0 +1,395 @@
+{
+  "issue": 16,
+  "result": "pass",
+  "target_local_date": "2026-11-30",
+  "target_timezone": "America/Chicago",
+  "tested_candidate_commit": "dc4eba131fb7a7b03a752f6bf86182c407853fac",
+  "installed_plugin_sha256": "3609c6e433cf91c76748d4031d4dab6f4e21cd1b841b6cc1c0cf630274e60de6",
+  "target": {
+    "host": "Spare",
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "orca_commit": "2aeb1488bdeb945a970c207009a85175e2d02718",
+    "orca_gcode_header_version": "2.6.0-dev",
+    "orca_app_state_version": "02.08.01.55",
+    "github_portable_asset_id": 814778994,
+    "archive": {
+      "bytes": 195756506,
+      "zip_sha256": "45c2d41323db6cd9d6db5854276c7057aef345666209ea70a4d1dd14d2df2db7"
+    },
+    "exe_sha256": "8cc6cad137577224f4728b27a054773bc4b573c45099ab9b2dccb30d9ac2b809",
+    "dll_sha256": "cd6aa51f338d05bac4f556c9cd91455703512fb2b5f5e319755bbbce0e9660cf",
+    "exe_authenticode_status": "Valid",
+    "isolated_datadir_verified": true,
+    "isolated_webview2_verified": true,
+    "signed_in": false,
+    "network_plugin_loaded": false,
+    "external_mcp_serving": false
+  },
+  "fixture": {
+    "printer": "Creality Ender-3 V2 0.4 nozzle",
+    "process": "0.20mm Standard @Creality Ender3V2",
+    "stock_filament_parent": "Generic PLA @Creality",
+    "saved_fixture_hashes_before_and_after": [
+      {
+        "sha256": "add28c26ea05c88a07cbf1e99b431af3e7188c886a0ba2805fc167ff03bdf4be",
+        "name": "Phase 1 PLA A.json"
+      },
+      {
+        "sha256": "1e97887c8745e6dbd887b7acfd674a346a564a9d89d7363cede49849b600335b",
+        "name": "Phase 1 PLA B.json"
+      }
+    ]
+  },
+  "artifact_parity": {
+    "native_ui": {
+      "bytes": 914421,
+      "sha256": "76299ee3aaee1c3df5122cfcf9f37335ad926578704750756fad45f46f9d4181",
+      "executable_commands": 30743,
+      "executable_sha256": "54ae055b6d56c496964c13617dfa12f58da2c399eb6373a792e305e46aa73122",
+      "layer_count": 150,
+      "max_layer_z_mm": 30.0,
+      "temperature_bands_c": [
+        225.0,
+        220.0,
+        215.0
+      ],
+      "printed_bands": [
+        {
+          "degrees_c": 225,
+          "first_z_mm": 0.2,
+          "last_z_mm": 10.0
+        },
+        {
+          "degrees_c": 220,
+          "first_z_mm": 10.2,
+          "last_z_mm": 20.0
+        },
+        {
+          "degrees_c": 215,
+          "first_z_mm": 20.2,
+          "last_z_mm": 30.0
+        }
+      ]
+    },
+    "plugin": {
+      "bytes": 914421,
+      "sha256": "78b7f72585eec37393607fc158e534d084a4fe1ce58bf6c61fde5cd232cabe87",
+      "executable_commands": 30743,
+      "executable_sha256": "54ae055b6d56c496964c13617dfa12f58da2c399eb6373a792e305e46aa73122",
+      "layer_count": 150,
+      "max_layer_z_mm": 30.0,
+      "temperature_bands_c": [
+        225.0,
+        220.0,
+        215.0
+      ],
+      "printed_bands": [
+        {
+          "degrees_c": 225,
+          "first_z_mm": 0.2,
+          "last_z_mm": 10.0
+        },
+        {
+          "degrees_c": 220,
+          "first_z_mm": 10.2,
+          "last_z_mm": 20.0
+        },
+        {
+          "degrees_c": 215,
+          "first_z_mm": 20.2,
+          "last_z_mm": 30.0
+        }
+      ]
+    },
+    "distinct_artifacts": true,
+    "identical_bytes": false,
+    "same_layer_heights": true,
+    "first_different_executable_command": null,
+    "expected_temperature_bands": true,
+    "same_printed_bands": true,
+    "pass": true,
+    "raw_line_count_each": 38455,
+    "raw_difference": "Generation timestamp comment on line 2"
+  },
+  "active_selection_change": {
+    "before_apply": {
+      "project": "Nozzle temperature test",
+      "active_preset": "Phase 1 PLA B",
+      "active_preset_dirty": false,
+      "slots": {
+        "1": {
+          "preset": "Phase 1 PLA A",
+          "settings": {
+            "nozzle_temperature": "210",
+            "nozzle_temperature_initial_layer": "214"
+          }
+        },
+        "2": {
+          "preset": "Phase 1 PLA B",
+          "settings": {
+            "nozzle_temperature": "205",
+            "nozzle_temperature_initial_layer": "209"
+          }
+        }
+      },
+      "saved": {
+        "Phase 1 PLA A": {
+          "nozzle_temperature": "210",
+          "nozzle_temperature_initial_layer": "214"
+        },
+        "Phase 1 PLA B": {
+          "nozzle_temperature": "205",
+          "nozzle_temperature_initial_layer": "209"
+        }
+      },
+      "models": [
+        {
+          "id": 721,
+          "name": "temperature_tower.drc"
+        }
+      ]
+    },
+    "after_apply": {
+      "project": "Nozzle temperature test",
+      "active_preset": "Phase 1 PLA A",
+      "active_preset_dirty": true,
+      "slots": {
+        "1": {
+          "preset": "Phase 1 PLA A",
+          "settings": {
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "214"
+          }
+        },
+        "2": {
+          "preset": "Phase 1 PLA B",
+          "settings": {
+            "nozzle_temperature": "205",
+            "nozzle_temperature_initial_layer": "209"
+          }
+        }
+      },
+      "saved": {
+        "Phase 1 PLA A": {
+          "nozzle_temperature": "210",
+          "nozzle_temperature_initial_layer": "214"
+        },
+        "Phase 1 PLA B": {
+          "nozzle_temperature": "205",
+          "nozzle_temperature_initial_layer": "209"
+        }
+      },
+      "models": [
+        {
+          "id": 721,
+          "name": "temperature_tower.drc"
+        }
+      ]
+    },
+    "visible_modified_and_unsaved": true
+  },
+  "origin_slot_reassignment": {
+    "origin_before_reassignment": "Phase 1 PLA A",
+    "readback_after_reassignment_before_apply": {
+      "project": "Nozzle temperature test",
+      "active_preset": "Phase 1 PLA A",
+      "active_preset_dirty": true,
+      "slots": {
+        "1": {
+          "preset": "Phase 1 PLA B",
+          "settings": {
+            "nozzle_temperature": "205",
+            "nozzle_temperature_initial_layer": "209"
+          }
+        },
+        "2": {
+          "preset": "Phase 1 PLA B",
+          "settings": {
+            "nozzle_temperature": "205",
+            "nozzle_temperature_initial_layer": "209"
+          }
+        }
+      },
+      "saved": {
+        "Phase 1 PLA A": {
+          "nozzle_temperature": "210",
+          "nozzle_temperature_initial_layer": "214"
+        },
+        "Phase 1 PLA B": {
+          "nozzle_temperature": "205",
+          "nozzle_temperature_initial_layer": "209"
+        }
+      },
+      "models": [
+        {
+          "id": 1059,
+          "name": "temperature_tower.drc"
+        }
+      ]
+    },
+    "before_and_after_apply_readbacks_match": true,
+    "visible_refusal": "The originating slot or tower changed. Generate a new proof."
+  },
+  "shared_preset": {
+    "before_generation": {
+      "project": "shared-fixture",
+      "active_preset": "Phase 1 PLA A",
+      "active_preset_dirty": false,
+      "slots": {
+        "1": {
+          "preset": "Phase 1 PLA A",
+          "settings": {
+            "nozzle_temperature": "210",
+            "nozzle_temperature_initial_layer": "214"
+          }
+        },
+        "2": {
+          "preset": "Phase 1 PLA A",
+          "settings": {
+            "nozzle_temperature": "210",
+            "nozzle_temperature_initial_layer": "214"
+          }
+        }
+      },
+      "saved": {
+        "Phase 1 PLA A": {
+          "nozzle_temperature": "210",
+          "nozzle_temperature_initial_layer": "214"
+        },
+        "Phase 1 PLA B": {
+          "nozzle_temperature": "205",
+          "nozzle_temperature_initial_layer": "209"
+        }
+      },
+      "models": [
+        {
+          "id": 1143,
+          "name": "Cube"
+        }
+      ]
+    },
+    "after_apply": {
+      "project": "Nozzle temperature test",
+      "active_preset": "Phase 1 PLA A",
+      "active_preset_dirty": true,
+      "slots": {
+        "1": {
+          "preset": "Phase 1 PLA A",
+          "settings": {
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "225"
+          }
+        },
+        "2": {
+          "preset": "Phase 1 PLA A",
+          "settings": {
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "225"
+          }
+        }
+      },
+      "saved": {
+        "Phase 1 PLA A": {
+          "nozzle_temperature": "210",
+          "nozzle_temperature_initial_layer": "214"
+        },
+        "Phase 1 PLA B": {
+          "nozzle_temperature": "205",
+          "nozzle_temperature_initial_layer": "209"
+        }
+      },
+      "models": [
+        {
+          "id": 1397,
+          "name": "temperature_tower.drc"
+        }
+      ]
+    },
+    "visible_affected_slots": [
+      1,
+      2
+    ]
+  },
+  "permission": {
+    "denied": {
+      "capabilities": [],
+      "enabled": false,
+      "installed_from": "local",
+      "installed_version": "0.1.0",
+      "permissions": {
+        "events": [],
+        "fs_create": [],
+        "fs_delete": [],
+        "fs_read": [],
+        "fs_readwrite": [],
+        "full_access": false,
+        "network_http": [],
+        "network_socket": [],
+        "process": [],
+        "threading": false,
+        "tools": false
+      },
+      "plugin_name": "Temperature API Proof"
+    },
+    "granted": {
+      "capabilities": [
+        {
+          "Temperature API Proof": true
+        }
+      ],
+      "enabled": true,
+      "installed_from": "local",
+      "installed_version": "0.1.0",
+      "permissions": {
+        "events": [],
+        "fs_create": [],
+        "fs_delete": [],
+        "fs_read": [],
+        "fs_readwrite": [],
+        "full_access": false,
+        "network_http": [],
+        "network_socket": [],
+        "process": [],
+        "threading": false,
+        "tools": true
+      },
+      "plugin_name": "Temperature API Proof"
+    }
+  },
+  "normal_orca": {
+    "before": {
+      "recorded_at_utc": "2026-12-01T03:17:22.6516778Z",
+      "sha256": "bfcf217fa5c14b18693c7db7fb623df31e7cb9e3316e2fd6530349577a2022b6",
+      "count": 1435
+    },
+    "after": {
+      "recorded_at_utc": "2026-12-01T03:36:37.6342166Z",
+      "sha256": "bfcf217fa5c14b18693c7db7fb623df31e7cb9e3316e2fd6530349577a2022b6",
+      "count": 1435
+    },
+    "match": true
+  },
+  "cleanup": {
+    "test_edits_discarded": true,
+    "isolated_orca_and_webview2_exited": true,
+    "temporary_spare_worker_stopped": true
+  },
+  "private_native_capture_sha256": {
+    "native-temperature-225-215": "744ab396c2b0a419b3821f7ae81a6cfbb3d30aa742ff86d7b73c1a329119dcd4",
+    "native-sliced-preview": "7d787e93fa8a197313339c2b451977b7830f786f57e7d3bafcfa447622a6c072",
+    "plugin-export-settled": "98d22170ef88decf5e9176e65be000b5779927c7f57f549f77f1ab0269bdcee9",
+    "other-filament-active": "371cf116a2a5c2791fa73cce86eec63f2e7144d73d3132f54cee5287b4b1bc53",
+    "applied-to-origin-panel": "0666647ef5aee771d9fc4194069c40a393afba202a1939679b6f78b85dc32c29",
+    "origin-native-unsaved-220": "16153fac1c1d87e78d63c200c1ee7ac14871e033dcc47611c81bb5194d0cd786",
+    "origin-slot-reassigned-refused": "475827b2ce4d3e8f82927ac4a33ce644d572b9a8f903137f2e4fc39de53559fb",
+    "shared-preset-applied": "c3b79fd5d5af5fa211dd79af0c4dd779331d93f1925480556bb8791b80b6cc2f",
+    "tools-permission-prompt": "2731d94780096814e370d446198ed279e47f69d9703ab1315492efc4d1a23844",
+    "tools-permission-denied": "ab2d7e427e378f4d536d4dc0dc5a5817888aba41cc6fb6ad902499b60489b3c3",
+    "tools-permission-granted": "8de2befa039d46074a7687f6cc97a6823252e8cc4ab7ba8ab9da44204d284f9f"
+  },
+  "review": {
+    "model": "GPT-6.2 Astra",
+    "reasoning_effort": "High",
+    "source_and_windows_receipts": "pass"
+  }
+}

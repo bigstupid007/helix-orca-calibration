@@ -6,10 +6,10 @@ The November 30, 2026 Phase 1 authorization covers two offline actions in a
 portable Windows nightly on Spare. The [two-button plugin](plugin/orca_phase1_temperature.py)
 generates, slices and exports a native 225–215°C Temperature tower, then
 applies a simulated 220°C nozzle temperature to its originating disposable
-filament preset as an unsaved edit. Its [proof record](docs/ORCA_PHASE1_PROOF.md)
-tracks the exact build, verification and remaining limitations.
+filament preset as an unsaved edit. The Windows proof passed on Spare.
+The [proof record](docs/ORCA_PHASE1_PROOF.md) and
 [Issue #16](https://github.com/bigstupid007/helix-orca-calibration/issues/16)
-is the active experimental scope.
+record artifact parity, preset targeting, permissions and normal-profile preservation.
 
 ## Issue #12 — accepted physical Temperature calibration
 
