@@ -1,11 +1,28 @@
 # Findings
 
-## Issue #17 Helix 1.1.1 mock
+## Issue #17 paired Temperature proof
 
-The 1.1.1 developer binary includes the stock mock and native test controls.
-The Phase 1 native G-code fixture reached the actual mock’s Start, matching
-printing filename and completed Temperature picker. The
-[Phase 2 proof guide](HELIX_ORCA_PHASE2.md) explains the separate Spare gate.
+HelixScreen 1.1.1 started the exact tower sliced and exported by the isolated
+Orca nightly on Spare. After cold restarts of both apps during a transport
+pause, Orca applied the selected 220°C to the original slot’s disposable
+filament. Native readbacks confirmed the 214°C first-layer value and the
+unchanged saved settings. A duplicate result kept a discarded edit absent.
+A second job was refused after the originating slot was reassigned.
+The original Helix-only fixture runs and the paired results are recorded in
+the [Phase 2 proof guide](HELIX_ORCA_PHASE2.md).
+
+The pinned Windows nightly returned repeated keys with identical values in
+the native settings list. The plugin verifies the full list, collapses only
+identical copies and refuses conflicting copies. Orca also augments the
+edited printer view with the project's nozzle flow type. The clean preset
+comparison excludes that project key, while the snapshot still checks it
+during restoration.
+
+Windows PowerShell 5.1 needs an explicit null-string backup argument for
+atomic mailbox replacement. The proof helper sends the small receipts over
+the existing authenticated worker and transfers each fresh G-code file once.
+Helix receives the Ready receipt only after the file's SHA-256 and byte count
+match.
 
 ## Issue #16 Orca Phase 1 evidence
 

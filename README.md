@@ -2,11 +2,11 @@
 
 ## Issue #17 — Phase 2 offline Temperature round trip
 
-The Founder authorized a Temperature-only experiment using native HelixScreen
-1.1.1, the isolated Orca nightly and a stock mock printer. The
-[Phase 2 proof guide](docs/HELIX_ORCA_PHASE2.md) identifies the candidate,
-targets and acceptance checks. [Issue #17](https://github.com/bigstupid007/helix-orca-calibration/issues/17)
-tracks the paired runtime evidence.
+The Founder-authorized offline Temperature round trip passed with HelixScreen
+1.1.1, the isolated Orca nightly on Spare and the stock mock printer. Helix
+selected 220°C and Orca showed that value as an unsaved edit on the originating
+disposable filament preset. The [Phase 2 proof guide](docs/HELIX_ORCA_PHASE2.md)
+records the exact targets, recovery checks and retained runtime evidence.
 
 ## Issue #16 — Windows Orca Phase 1 experiment
 

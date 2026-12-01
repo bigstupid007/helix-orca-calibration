@@ -96,14 +96,46 @@ binary requires its own recorded SHA-256 and runtime qualification.
    Discard fixture edits in the isolated Orca UI and stop the temporary Spare
    worker with `python3 scripts/spare-access.py stop` after collecting proof.
 
-## Evidence status
+## Paired runtime evidence
 
-The native Helix run used a verified Phase 1 export and fixture
-acknowledgements. It verified idle Prepare, the matching stock mock Start and
-completion, the native 220°C return, wrong-job rejection and restart before
-Start and after selection. A second native run restarted during printing and
-required a fresh job. The Python checks use a host-contract fake.
+The paired proof passed on November 30, 2026. Orca on Spare generated the
+225–215°C tower from the native Helix request and restored the original
+project and preset settings before publishing Ready. Helix started the
+hash-verified file on the stock mock and offered a result after the same
+file completed. The native Start control became unavailable while printing.
 
-Spare’s temporary access worker was disconnected during these runs. The paired
-Windows runtime, native preset edit and normal-profile fingerprint comparison
-remain pending in [Issue #17](https://github.com/bigstupid007/helix-orca-calibration/issues/17).
+The transport was paused after Helix selected 220°C. Both apps cold restarted
+with the result held. Orca still reported Ready and Helix recovered the exact
+selection from its native storage. After the active filament selector changed
+to B and the transport resumed, Orca showed the originating slot 1 filament A
+as modified and unsaved at 220°C. Its first-layer setting stayed at 214°C.
+The saved filament settings, slot 2, process and printer settings matched
+their original values.
+
+After discarding the edit, replaying the exact return left both native settings
+and the completed result journal unchanged. Helix reported the earlier
+receipt with the live unsaved edit absent. A fresh native job completed on the
+mock, but Orca refused its result after slot 1 was reassigned to B. The refusal
+left the full tracked Orca snapshot byte-for-byte unchanged.
+
+The paired evidence includes [the native preset readbacks and job receipts](evidence/issue-17/paired-windows.json),
+[the native Helix 220°C picker](evidence/issue-17/helix-temperature-220.png),
+[Helix's receipt of the unsaved change](evidence/issue-17/helix-result-acknowledged.png)
+and [Orca's modified Material dialog](evidence/issue-17/orca-unsaved-220.png).
+The machine-readable record identifies the exact candidate and which run
+produced each image. An independent GPT-6.2 Astra review passed the paired
+proof and the cleanup receipts.
+
+The earlier native Helix runs used a verified Phase 1 export and fixture
+acknowledgements. They covered idle Prepare, exact-file Start and completion,
+wrong-job rejection, restart before Start and after selection, and a restart
+during printing that required a fresh job. The Python checks use a
+host-contract fake. The separate layout check passed at ten sizes. At
+320×1480 the scripted tap failed, and a manual retry verified that Prepare
+wrote the 225–215°C request. Those runs remain recorded in the
+[earlier Issue #17 evidence](https://github.com/bigstupid007/helix-orca-calibration/issues/17#issuecomment-7300334577).
+
+The isolated Windows Script plugin ran with only Tools granted. A targetless
+Python audit prompt appeared on some fresh processes and was declined. The
+reviewed workflow completed with the existing grant. The normal Orca profile
+fingerprint matched across all 1,435 files before and after the proof.

@@ -1,0 +1,884 @@
+{
+  "issue": 17,
+  "result": "pass",
+  "target_local_date": "2026-11-30",
+  "target_timezone": "America/Chicago",
+  "tested_product_commit": "1095064c86eec69e2e4db2fb859ac8e07331042f",
+  "tested_harness_commit": "ed141a450f154d05035874ba405051851d1074c0",
+  "phase_1_base_commit": "6c1fa3c158c243991c859254fd385095b63fc2b4",
+  "targets": {
+    "orca": {
+      "host": "Spare",
+      "upstream_commit": "2aeb1488bdeb945a970c207009a85175e2d02718",
+      "app_state_version": "02.08.01.55",
+      "display_version": "2.6.0-dev",
+      "portable_asset_id": 814778994,
+      "exe_sha256": "8cc6cad137577224f4728b27a054773bc4b573c45099ab9b2dccb30d9ac2b809",
+      "dll_sha256": "cd6aa51f338d05bac4f556c9cd91455703512fb2b5f5e319755bbbce0e9660cf",
+      "fixture_sha256": "5e4fbffe5b2caa2a558c99f35049b7dc23b76ad749efb79d14923e3c7b72929b",
+      "separate_data_and_webview2": true,
+      "installed_plugin": {
+        "bytes": 24298,
+        "installed_candidate_sha256": "81ca8478a2d2baf8726783cdd391514a827e7d4bb52b3f1d036a19536955b778"
+      },
+      "plugin_activation": {
+        "capabilities": [
+          {
+            "Temperature Round Trip (offline)": true
+          }
+        ],
+        "enabled": true,
+        "installed_from": "local",
+        "installed_version": "0.1.0",
+        "permissions": {
+          "events": [],
+          "fs_create": [],
+          "fs_delete": [],
+          "fs_read": [],
+          "fs_readwrite": [],
+          "full_access": false,
+          "network_http": [],
+          "network_socket": [],
+          "process": [],
+          "threading": false,
+          "tools": true
+        },
+        "plugin_name": "Temperature Round Trip (offline)"
+      }
+    },
+    "helix": {
+      "version": "1.1.1",
+      "upstream_commit": "334379da65d5eb60e446c4f77110ba98bdbe197d",
+      "developer_artifact_id": 15151731848,
+      "official_binary_sha256": "f8189ea6a0645aa0339ac894b2e8f0692cedb83b26dbb34459fb0318b37b9458",
+      "mounted_plugin_git_tree": "5786cc649d5da45dae34a9509f9891a85c68565a",
+      "plugin_permissions": [
+        "moonraker_write",
+        "storage"
+      ],
+      "mock": "stock, --test, 100x simulation",
+      "container_network": "none",
+      "read_only": [
+        "container root",
+        "binary",
+        "assets",
+        "plugins",
+        "mock G-code",
+        "file receipts"
+      ],
+      "private_control_socket": true,
+      "viewport": "800x480"
+    }
+  },
+  "exact_round_trip_after_transport_pause_and_restart": {
+    "request": {
+      "end": 215,
+      "job": "ad70721d7de24f05b390838bf88699af-3",
+      "message": "Waiting for Orca to prepare the native tower…",
+      "phase": "requested",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 3,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225
+    },
+    "ready": {
+      "bytes": 914428,
+      "current": "210",
+      "digest": "40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c",
+      "end": 215,
+      "export": "phase2-ad70721d7de24f05b390838bf88699af-3.gcode",
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-3",
+      "layers": 150,
+      "message": "Native tower ready. Original settings restored for Phase 1 PLA A.",
+      "phase": "ready",
+      "preset": "Phase 1 PLA A",
+      "printer": "Creality Ender-3 V2 0.4 nozzle",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 3,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225
+    },
+    "native_completion": {
+      "bytes": 914428,
+      "completion": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode",
+      "current": "210",
+      "digest": "40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c",
+      "end": 215,
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-3",
+      "message": "Mock print completed. Pick a temperature.",
+      "phase": "complete",
+      "preset": "Phase 1 PLA A",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 3,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225
+    },
+    "chosen": {
+      "bytes": 914428,
+      "completion": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode",
+      "current": "210",
+      "digest": "40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c",
+      "end": 215,
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-3",
+      "message": "Waiting for Orca to apply the selected result…",
+      "phase": "chosen",
+      "preset": "Phase 1 PLA A",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 3,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225,
+      "value": 220
+    },
+    "gcode": {
+      "bytes": 914428,
+      "sha256": "40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c",
+      "executable_commands": 30743,
+      "executable_sha256": "54ae055b6d56c496964c13617dfa12f58da2c399eb6373a792e305e46aa73122",
+      "layer_count": 150,
+      "max_layer_z_mm": 30.0,
+      "temperature_bands_c": [
+        225.0,
+        220.0,
+        215.0
+      ],
+      "printed_bands": [
+        {
+          "degrees_c": 225,
+          "first_z_mm": 0.2,
+          "last_z_mm": 10.0
+        },
+        {
+          "degrees_c": 220,
+          "first_z_mm": 10.2,
+          "last_z_mm": 20.0
+        },
+        {
+          "degrees_c": 215,
+          "first_z_mm": 20.2,
+          "last_z_mm": 30.0
+        }
+      ]
+    },
+    "mock_printing_filename": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode",
+    "duplicate_start_control_enabled": false,
+    "held_windows_mailboxes_after_cold_restart": {
+      "orca": {
+        "message": "Native tower ready. Original settings restored for Phase 1 PLA A.",
+        "live": null,
+        "sequence": 3,
+        "phase": "ready",
+        "digest": "40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c",
+        "file": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode"
+      },
+      "journal": {
+        "message": "Native tower ready. Original settings restored for Phase 1 PLA A.",
+        "live": null,
+        "sequence": 3,
+        "phase": "ready",
+        "digest": "40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c",
+        "file": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode"
+      },
+      "screen": {
+        "message": "Waiting for Orca to prepare the native tower…",
+        "live": null,
+        "sequence": 3,
+        "phase": "requested",
+        "digest": null,
+        "file": null
+      }
+    },
+    "windows_processes_before": {
+      "webview_pids": [
+        27644
+      ],
+      "pids": [
+        30460
+      ]
+    },
+    "windows_processes_stopped": {
+      "webview_pids": [],
+      "pids": []
+    },
+    "windows_processes_after_restart": {
+      "webview_pids": [
+        31584
+      ],
+      "pids": [
+        9108
+      ]
+    },
+    "persisted_helix_selection_equal_after_cold_restart": true,
+    "first_mirror_after_resume": {
+      "sent": true,
+      "received": true
+    },
+    "origin_before_prepare": {
+      "version": "02.08.01.55",
+      "project": {
+        "name": "origin",
+        "fixture": true,
+        "dirty": false
+      },
+      "printer": "Creality Ender-3 V2 0.4 nozzle",
+      "process": "0.20mm Standard @Creality Ender3V2",
+      "network_plugin_loaded": false,
+      "mcp_serving": false,
+      "accounts_signed_out": true,
+      "slots": {
+        "1": {
+          "preset": "Phase 1 PLA A",
+          "normal_c": "210",
+          "first_layer_c": "214",
+          "settings_sha256": "babce33b64e124ba940f41fc7b22f6ac12fd828f2b258ddb1de6266dad5dacf8",
+          "other_settings_sha256": "eadeb5c85a27416058d7abef269dae77d78ae284cde5b9d5d478bce7fede2a49"
+        },
+        "2": {
+          "preset": "Phase 1 PLA B",
+          "normal_c": "205",
+          "first_layer_c": "209",
+          "settings_sha256": "34e60bb592dd463e1a3c93fd76c3edf9541100e5fe63c4c840e42e04b1a78d74",
+          "other_settings_sha256": "6971697762952a9fcca30998317a7a66b80bf413c1771b7eaaacc67ddb5ee4af"
+        }
+      },
+      "active": [
+        {
+          "name": "Phase 1 PLA A",
+          "modified": false
+        }
+      ],
+      "saved": {
+        "Phase 1 PLA A": {
+          "normal_c": "210",
+          "first_layer_c": "214",
+          "settings_sha256": "babce33b64e124ba940f41fc7b22f6ac12fd828f2b258ddb1de6266dad5dacf8",
+          "other_settings_sha256": "eadeb5c85a27416058d7abef269dae77d78ae284cde5b9d5d478bce7fede2a49"
+        },
+        "Phase 1 PLA B": {
+          "normal_c": "205",
+          "first_layer_c": "209",
+          "settings_sha256": "34e60bb592dd463e1a3c93fd76c3edf9541100e5fe63c4c840e42e04b1a78d74",
+          "other_settings_sha256": "6971697762952a9fcca30998317a7a66b80bf413c1771b7eaaacc67ddb5ee4af"
+        }
+      },
+      "process_settings_sha256": "7fe2b756dca00babab3f8d303cedd055b780ec82b330d14ddb420aa5e0c6e6bf",
+      "printer_settings_sha256": "716f625ff83edeb6851f13f08a425a7f2008a0ff7f0246dc7fc5fc14a6af8e6d"
+    },
+    "active_b_after_restart_before_delivery": {
+      "name": "Phase 1 PLA B",
+      "modified": false
+    },
+    "orca_live_ack_and_journal": {
+      "orca": {
+        "message": "Phase 1 PLA A · 220°C · modified and unsaved.",
+        "live": true,
+        "sequence": 3,
+        "phase": "applied",
+        "digest": "40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c",
+        "file": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode"
+      },
+      "journal": {
+        "message": "Phase 1 PLA A · 220°C · modified and unsaved.",
+        "live": null,
+        "sequence": 3,
+        "phase": "applied",
+        "digest": "40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c",
+        "file": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode"
+      },
+      "screen": {
+        "message": "Waiting for Orca to apply the selected result…",
+        "live": null,
+        "sequence": 3,
+        "phase": "chosen",
+        "digest": "40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c",
+        "file": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode"
+      }
+    },
+    "origin_after_result": {
+      "version": "02.08.01.55",
+      "project": {
+        "name": "origin",
+        "fixture": true,
+        "dirty": true
+      },
+      "printer": "Creality Ender-3 V2 0.4 nozzle",
+      "process": "0.20mm Standard @Creality Ender3V2",
+      "network_plugin_loaded": false,
+      "mcp_serving": false,
+      "accounts_signed_out": true,
+      "slots": {
+        "1": {
+          "preset": "Phase 1 PLA A",
+          "normal_c": "220",
+          "first_layer_c": "214",
+          "settings_sha256": "89172cc95dd664319e6c647cf280114879eb4faabf9be3995f6c2346bb1f9404",
+          "other_settings_sha256": "eadeb5c85a27416058d7abef269dae77d78ae284cde5b9d5d478bce7fede2a49"
+        },
+        "2": {
+          "preset": "Phase 1 PLA B",
+          "normal_c": "205",
+          "first_layer_c": "209",
+          "settings_sha256": "34e60bb592dd463e1a3c93fd76c3edf9541100e5fe63c4c840e42e04b1a78d74",
+          "other_settings_sha256": "6971697762952a9fcca30998317a7a66b80bf413c1771b7eaaacc67ddb5ee4af"
+        }
+      },
+      "active": [
+        {
+          "name": "Phase 1 PLA A",
+          "modified": true
+        }
+      ],
+      "saved": {
+        "Phase 1 PLA A": {
+          "normal_c": "210",
+          "first_layer_c": "214",
+          "settings_sha256": "babce33b64e124ba940f41fc7b22f6ac12fd828f2b258ddb1de6266dad5dacf8",
+          "other_settings_sha256": "eadeb5c85a27416058d7abef269dae77d78ae284cde5b9d5d478bce7fede2a49"
+        },
+        "Phase 1 PLA B": {
+          "normal_c": "205",
+          "first_layer_c": "209",
+          "settings_sha256": "34e60bb592dd463e1a3c93fd76c3edf9541100e5fe63c4c840e42e04b1a78d74",
+          "other_settings_sha256": "6971697762952a9fcca30998317a7a66b80bf413c1771b7eaaacc67ddb5ee4af"
+        }
+      },
+      "process_settings_sha256": "7fe2b756dca00babab3f8d303cedd055b780ec82b330d14ddb420aa5e0c6e6bf",
+      "printer_settings_sha256": "716f625ff83edeb6851f13f08a425a7f2008a0ff7f0246dc7fc5fc14a6af8e6d"
+    }
+  },
+  "duplicate_after_discard": {
+    "windows_mailboxes_before_and_after_replay": {
+      "orca": {
+        "message": "Result already delivered. The unsaved edit is absent in this Orca session.",
+        "live": false,
+        "sequence": 3,
+        "phase": "applied",
+        "digest": "40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c",
+        "file": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode"
+      },
+      "journal": {
+        "message": "Phase 1 PLA A · 220°C · modified and unsaved.",
+        "live": null,
+        "sequence": 3,
+        "phase": "applied",
+        "digest": "40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c",
+        "file": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode"
+      },
+      "screen": {
+        "message": "Waiting for Orca to apply the selected result…",
+        "live": null,
+        "sequence": 3,
+        "phase": "chosen",
+        "digest": "40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c",
+        "file": "phase2-ad70721d7de24f05b390838bf88699af-3-40b706878f605f808cabaeaa692d438bcc0303d464cd6e5a43e44e4cb916557c.gcode"
+      }
+    },
+    "helix_report_after_replay": "Orca received the result earlier. Its current unsaved edit is absent.",
+    "edit_absent_after_replay": true
+  },
+  "stale_origin_slot": {
+    "request": {
+      "end": 215,
+      "job": "ad70721d7de24f05b390838bf88699af-4",
+      "message": "Waiting for Orca to prepare the native tower…",
+      "phase": "requested",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 4,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225
+    },
+    "ready": {
+      "bytes": 914428,
+      "current": "210",
+      "digest": "aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633",
+      "end": 215,
+      "export": "phase2-ad70721d7de24f05b390838bf88699af-4.gcode",
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-4-aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-4",
+      "layers": 150,
+      "message": "Native tower ready. Original settings restored for Phase 1 PLA A.",
+      "phase": "ready",
+      "preset": "Phase 1 PLA A",
+      "printer": "Creality Ender-3 V2 0.4 nozzle",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 4,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225
+    },
+    "native_completion": {
+      "bytes": 914428,
+      "completion": "phase2-ad70721d7de24f05b390838bf88699af-4-aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633.gcode",
+      "current": "210",
+      "digest": "aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633",
+      "end": 215,
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-4-aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-4",
+      "message": "Mock print completed. Pick a temperature.",
+      "phase": "complete",
+      "preset": "Phase 1 PLA A",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 4,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225
+    },
+    "chosen": {
+      "bytes": 914428,
+      "completion": "phase2-ad70721d7de24f05b390838bf88699af-4-aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633.gcode",
+      "current": "210",
+      "digest": "aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633",
+      "end": 215,
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-4-aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-4",
+      "message": "Waiting for Orca to apply the selected result…",
+      "phase": "chosen",
+      "preset": "Phase 1 PLA A",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 4,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225,
+      "value": 220
+    },
+    "gcode": {
+      "bytes": 914428,
+      "sha256": "aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633",
+      "executable_commands": 30743,
+      "executable_sha256": "54ae055b6d56c496964c13617dfa12f58da2c399eb6373a792e305e46aa73122",
+      "layer_count": 150,
+      "max_layer_z_mm": 30.0,
+      "temperature_bands_c": [
+        225.0,
+        220.0,
+        215.0
+      ],
+      "printed_bands": [
+        {
+          "degrees_c": 225,
+          "first_z_mm": 0.2,
+          "last_z_mm": 10.0
+        },
+        {
+          "degrees_c": 220,
+          "first_z_mm": 10.2,
+          "last_z_mm": 20.0
+        },
+        {
+          "degrees_c": 215,
+          "first_z_mm": 20.2,
+          "last_z_mm": 30.0
+        }
+      ]
+    },
+    "after_slot_1_reassigned_to_b": {
+      "version": "02.08.01.55",
+      "project": {
+        "name": "origin",
+        "fixture": true,
+        "dirty": true
+      },
+      "printer": "Creality Ender-3 V2 0.4 nozzle",
+      "process": "0.20mm Standard @Creality Ender3V2",
+      "network_plugin_loaded": false,
+      "mcp_serving": false,
+      "accounts_signed_out": true,
+      "slots": {
+        "1": {
+          "preset": "Phase 1 PLA B",
+          "normal_c": "205",
+          "first_layer_c": "209",
+          "settings_sha256": "34e60bb592dd463e1a3c93fd76c3edf9541100e5fe63c4c840e42e04b1a78d74",
+          "other_settings_sha256": "6971697762952a9fcca30998317a7a66b80bf413c1771b7eaaacc67ddb5ee4af"
+        },
+        "2": {
+          "preset": "Phase 1 PLA B",
+          "normal_c": "205",
+          "first_layer_c": "209",
+          "settings_sha256": "34e60bb592dd463e1a3c93fd76c3edf9541100e5fe63c4c840e42e04b1a78d74",
+          "other_settings_sha256": "6971697762952a9fcca30998317a7a66b80bf413c1771b7eaaacc67ddb5ee4af"
+        }
+      },
+      "active": [
+        {
+          "name": "Phase 1 PLA A",
+          "modified": false
+        }
+      ],
+      "saved": {
+        "Phase 1 PLA A": {
+          "normal_c": "210",
+          "first_layer_c": "214",
+          "settings_sha256": "babce33b64e124ba940f41fc7b22f6ac12fd828f2b258ddb1de6266dad5dacf8",
+          "other_settings_sha256": "eadeb5c85a27416058d7abef269dae77d78ae284cde5b9d5d478bce7fede2a49"
+        },
+        "Phase 1 PLA B": {
+          "normal_c": "205",
+          "first_layer_c": "209",
+          "settings_sha256": "34e60bb592dd463e1a3c93fd76c3edf9541100e5fe63c4c840e42e04b1a78d74",
+          "other_settings_sha256": "6971697762952a9fcca30998317a7a66b80bf413c1771b7eaaacc67ddb5ee4af"
+        }
+      },
+      "process_settings_sha256": "7fe2b756dca00babab3f8d303cedd055b780ec82b330d14ddb420aa5e0c6e6bf",
+      "printer_settings_sha256": "716f625ff83edeb6851f13f08a425a7f2008a0ff7f0246dc7fc5fc14a6af8e6d"
+    },
+    "orca_refusal": {
+      "bytes": 914428,
+      "current": "210",
+      "digest": "aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633",
+      "end": 215,
+      "export": "phase2-ad70721d7de24f05b390838bf88699af-4.gcode",
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-4-aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-4",
+      "layers": 150,
+      "message": "The originating slot or preset settings changed. Result refused.",
+      "phase": "refused",
+      "preset": "Phase 1 PLA A",
+      "printer": "Creality Ender-3 V2 0.4 nozzle",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 4,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225
+    },
+    "helix_report": {
+      "bytes": 914428,
+      "completion": "phase2-ad70721d7de24f05b390838bf88699af-4-aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633.gcode",
+      "current": "210",
+      "digest": "aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633",
+      "end": 215,
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-4-aff6c65bc62483ac7f06ce1b1ebb7be272e80d1e0c3fa5032a4f69dee8cdf633.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-4",
+      "message": "The originating slot or preset settings changed. Result refused.",
+      "phase": "failed",
+      "preset": "Phase 1 PLA A",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 4,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225,
+      "value": 220
+    }
+  },
+  "visual_repeat": {
+    "request": {
+      "end": 215,
+      "job": "ad70721d7de24f05b390838bf88699af-5",
+      "message": "Waiting for Orca to prepare the native tower…",
+      "phase": "requested",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 5,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225
+    },
+    "ready": {
+      "bytes": 914428,
+      "current": "210",
+      "digest": "3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762",
+      "end": 215,
+      "export": "phase2-ad70721d7de24f05b390838bf88699af-5.gcode",
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-5-3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-5",
+      "layers": 150,
+      "message": "Native tower ready. Original settings restored for Phase 1 PLA A.",
+      "phase": "ready",
+      "preset": "Phase 1 PLA A",
+      "printer": "Creality Ender-3 V2 0.4 nozzle",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 5,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225
+    },
+    "native_completion": {
+      "bytes": 914428,
+      "completion": "phase2-ad70721d7de24f05b390838bf88699af-5-3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762.gcode",
+      "current": "210",
+      "digest": "3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762",
+      "end": 215,
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-5-3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-5",
+      "message": "Mock print completed. Pick a temperature.",
+      "phase": "complete",
+      "preset": "Phase 1 PLA A",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 5,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225
+    },
+    "chosen": {
+      "bytes": 914428,
+      "completion": "phase2-ad70721d7de24f05b390838bf88699af-5-3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762.gcode",
+      "current": "210",
+      "digest": "3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762",
+      "end": 215,
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-5-3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-5",
+      "message": "Waiting for Orca to apply the selected result…",
+      "phase": "chosen",
+      "preset": "Phase 1 PLA A",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 5,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225,
+      "value": 220
+    },
+    "gcode": {
+      "bytes": 914428,
+      "sha256": "3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762",
+      "executable_commands": 30743,
+      "executable_sha256": "54ae055b6d56c496964c13617dfa12f58da2c399eb6373a792e305e46aa73122",
+      "layer_count": 150,
+      "max_layer_z_mm": 30.0,
+      "temperature_bands_c": [
+        225.0,
+        220.0,
+        215.0
+      ],
+      "printed_bands": [
+        {
+          "degrees_c": 225,
+          "first_z_mm": 0.2,
+          "last_z_mm": 10.0
+        },
+        {
+          "degrees_c": 220,
+          "first_z_mm": 10.2,
+          "last_z_mm": 20.0
+        },
+        {
+          "degrees_c": 215,
+          "first_z_mm": 20.2,
+          "last_z_mm": 30.0
+        }
+      ]
+    },
+    "orca_live_ack": {
+      "bytes": 914428,
+      "current": "210",
+      "digest": "3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762",
+      "end": 215,
+      "export": "phase2-ad70721d7de24f05b390838bf88699af-5.gcode",
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-5-3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-5",
+      "layers": 150,
+      "live": true,
+      "message": "Phase 1 PLA A · 220°C · modified and unsaved.",
+      "phase": "applied",
+      "preset": "Phase 1 PLA A",
+      "printer": "Creality Ender-3 V2 0.4 nozzle",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 5,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "shared_slots": [
+        1
+      ],
+      "start": 225,
+      "value": 220
+    },
+    "helix_ack": {
+      "bytes": 914428,
+      "completion": "phase2-ad70721d7de24f05b390838bf88699af-5-3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762.gcode",
+      "current": "210",
+      "digest": "3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762",
+      "end": 215,
+      "file": "phase2-ad70721d7de24f05b390838bf88699af-5-3b564928cfbbe2f1ddb6413ad10c2e9a42869ed9712324e92ce3713a4dac9762.gcode",
+      "job": "ad70721d7de24f05b390838bf88699af-5",
+      "message": "Phase 1 PLA A · 220°C · last confirmed unsaved in Orca.",
+      "phase": "done",
+      "preset": "Phase 1 PLA A",
+      "schema": "helix-orca-temperature/v2",
+      "sequence": 5,
+      "session": "ad70721d7de24f05b390838bf88699af",
+      "start": 225,
+      "value": 220
+    },
+    "origin_after_result": {
+      "version": "02.08.01.55",
+      "project": {
+        "name": "origin",
+        "fixture": true,
+        "dirty": true
+      },
+      "printer": "Creality Ender-3 V2 0.4 nozzle",
+      "process": "0.20mm Standard @Creality Ender3V2",
+      "network_plugin_loaded": false,
+      "mcp_serving": false,
+      "accounts_signed_out": true,
+      "slots": {
+        "1": {
+          "preset": "Phase 1 PLA A",
+          "normal_c": "220",
+          "first_layer_c": "214",
+          "settings_sha256": "89172cc95dd664319e6c647cf280114879eb4faabf9be3995f6c2346bb1f9404",
+          "other_settings_sha256": "eadeb5c85a27416058d7abef269dae77d78ae284cde5b9d5d478bce7fede2a49"
+        },
+        "2": {
+          "preset": "Phase 1 PLA B",
+          "normal_c": "205",
+          "first_layer_c": "209",
+          "settings_sha256": "34e60bb592dd463e1a3c93fd76c3edf9541100e5fe63c4c840e42e04b1a78d74",
+          "other_settings_sha256": "6971697762952a9fcca30998317a7a66b80bf413c1771b7eaaacc67ddb5ee4af"
+        }
+      },
+      "active": [
+        {
+          "name": "Phase 1 PLA A",
+          "modified": true
+        }
+      ],
+      "saved": {
+        "Phase 1 PLA A": {
+          "normal_c": "210",
+          "first_layer_c": "214",
+          "settings_sha256": "babce33b64e124ba940f41fc7b22f6ac12fd828f2b258ddb1de6266dad5dacf8",
+          "other_settings_sha256": "eadeb5c85a27416058d7abef269dae77d78ae284cde5b9d5d478bce7fede2a49"
+        },
+        "Phase 1 PLA B": {
+          "normal_c": "205",
+          "first_layer_c": "209",
+          "settings_sha256": "34e60bb592dd463e1a3c93fd76c3edf9541100e5fe63c4c840e42e04b1a78d74",
+          "other_settings_sha256": "6971697762952a9fcca30998317a7a66b80bf413c1771b7eaaacc67ddb5ee4af"
+        }
+      },
+      "process_settings_sha256": "7fe2b756dca00babab3f8d303cedd055b780ec82b330d14ddb420aa5e0c6e6bf",
+      "printer_settings_sha256": "716f625ff83edeb6851f13f08a425a7f2008a0ff7f0246dc7fc5fc14a6af8e6d"
+    },
+    "fixture_restored_before_result": true
+  },
+  "isolated_orca_raw_snapshot_sha256": {
+    "before_prepare": "a834bad73721ea59c7372013078dbd8ea314ccb5dd7d3a539b0ba7b567b8b1ea",
+    "ready_after_restore": "a834bad73721ea59c7372013078dbd8ea314ccb5dd7d3a539b0ba7b567b8b1ea",
+    "active_b_after_restart": "b41780cefac068e79e3d3e1d99b86ad81cd29bf8cfa0da67542cfc84d07a50b5",
+    "after_apply": "9eedd2fe7b44dae22a20ffe24a3d81a6976768f2a816ecadfc46e8f8534a7fca",
+    "after_discard": "a834bad73721ea59c7372013078dbd8ea314ccb5dd7d3a539b0ba7b567b8b1ea",
+    "after_duplicate": "a834bad73721ea59c7372013078dbd8ea314ccb5dd7d3a539b0ba7b567b8b1ea",
+    "after_slot_reassignment": "d8c04b132a1b4634ab437149ea613779ea72eece61eb49318178d0947d442789",
+    "after_stale_refusal": "d8c04b132a1b4634ab437149ea613779ea72eece61eb49318178d0947d442789",
+    "visual_repeat_restored_before_result": "a834bad73721ea59c7372013078dbd8ea314ccb5dd7d3a539b0ba7b567b8b1ea",
+    "visual_repeat_after_apply": "9eedd2fe7b44dae22a20ffe24a3d81a6976768f2a816ecadfc46e8f8534a7fca",
+    "final_cleanup": "a834bad73721ea59c7372013078dbd8ea314ccb5dd7d3a539b0ba7b567b8b1ea"
+  },
+  "normal_orca_profile_fingerprint": {
+    "before": {
+      "sha256": "bfcf217fa5c14b18693c7db7fb623df31e7cb9e3316e2fd6530349577a2022b6",
+      "count": 1435,
+      "utc": "2026-12-01T04:09:35.8194622Z"
+    },
+    "after": {
+      "sha256": "bfcf217fa5c14b18693c7db7fb623df31e7cb9e3316e2fd6530349577a2022b6",
+      "count": 1435,
+      "utc": "2026-12-01T04:31:44.9722831Z"
+    }
+  },
+  "cleanup": {
+    "disposable_fixture_reopened_and_restored": true,
+    "isolated_orca_processes": {
+      "webview_pids": [],
+      "pids": []
+    },
+    "mock_container_present": false,
+    "spare_access_connected": false
+  },
+  "automated_tests": {
+    "unittest_count": 276,
+    "passed": true,
+    "historical_issue_2_evidence_verified": true
+  },
+  "independent_review": {
+    "model": "GPT-6.2 Astra",
+    "verdict": "pass",
+    "scope": "Paired runtime receipts and all three G-code hashes, cold restart, native unsaved edit, duplicate and stale returns, cleanup and normal-profile fingerprint"
+  },
+  "earlier_helix_only_evidence": {
+    "issue_comment": "https://github.com/bigstupid007/helix-orca-calibration/issues/17#issuecomment-7300334577",
+    "mock_completion_and_return": {
+      "reference_fixture_sha256": "78b7f72585eec37393607fc158e534d084a4fe1ce58bf6c61fde5cd232cabe87",
+      "reference_fixture_bytes": 914421,
+      "unit": "Helix only, Phase 1 export and fixture acknowledgments",
+      "checks": {
+        "wrong_job_rejected": true,
+        "prepare_and_ready_leave_mock_idle": true,
+        "ready_survives_screen_restart": true,
+        "native_start_matches_artifact": true,
+        "duplicate_start_unavailable": true,
+        "stock_mock_completed_exact_filename": true,
+        "native_220_selection_binds_existing_job": true,
+        "pending_result_survives_screen_restart": true,
+        "fixture_ack_requires_exact_artifact_and_distinguishes_historical_delivery": true
+      },
+      "captures_sha256": {
+        "configure": "8ae1f9be864d0281923a1a12268fb255efcc87e98e5deed33044972dd9a65043",
+        "ready": "9d57a7b3959583b002a6436b33607752fe98ce73680ef0fa2552614459dee843",
+        "printing": "f3cd6fc81fa2edbf6c69b843d49626aec99208edd337bc6a33b1a35bb7e68fd6",
+        "complete": "ef01e4958f2040edf29d737c23c291c88715a836f1793c601f9d6844a3d4155f",
+        "picked-220": "b007837201ee094ca008b0bc6f46c03fa65328a9bb5eb94ba6cccc02109414df"
+      },
+      "mock_seconds": 48.49
+    },
+    "mock_interrupted_by_restart": {
+      "reference_fixture_sha256": "78b7f72585eec37393607fc158e534d084a4fe1ce58bf6c61fde5cd232cabe87",
+      "reference_fixture_bytes": 914421,
+      "unit": "Helix only, Phase 1 export and fixture acknowledgments",
+      "checks": {
+        "wrong_job_rejected": true,
+        "prepare_and_ready_leave_mock_idle": true,
+        "ready_survives_screen_restart": true,
+        "native_start_matches_artifact": true,
+        "duplicate_start_unavailable": true,
+        "cold_restart_of_active_mock_interrupts": true,
+        "next_request_awaits_matching_terminal_ack": true
+      },
+      "captures_sha256": {
+        "configure": "8ae1f9be864d0281923a1a12268fb255efcc87e98e5deed33044972dd9a65043",
+        "ready": "bf2b21a7454a5afce55a6c84cd4843e2e28e45bae92641548ad038fe67635303",
+        "printing": "c485c310eaa839f5b1e43d8c1864d0cfb1b00552f3cdd4f1cfa6f0eb6bc475c0"
+      },
+      "mock_seconds": 14.98
+    },
+    "automated_viewport_passes": [
+      "480x272",
+      "272x480",
+      "480x320",
+      "480x400",
+      "800x480",
+      "480x800",
+      "1024x600",
+      "1280x720",
+      "1080x2400",
+      "1920x480"
+    ],
+    "automated_viewport_failures": [
+      "320x1480"
+    ],
+    "tall_viewport_manual_retry": {
+      "size": "320x1480",
+      "observed": "Native Prepare wrote the requested state. This manual retry stops at Prepare.",
+      "native_request": {
+        "end": 215,
+        "job": "86ad5f84dc6447f4b0227cb1aabd4c4e-1",
+        "message": "Waiting for Orca to prepare the native tower…",
+        "phase": "requested",
+        "schema": "helix-orca-temperature/v2",
+        "sequence": 1,
+        "session": "86ad5f84dc6447f4b0227cb1aabd4c4e",
+        "start": 225
+      },
+      "native_request_receipt_sha256": "76322e8327a94a5348757e44abd8b4d26f493930912a4206eeb64e55d6506688"
+    }
+  },
+  "images": {
+    "orca-unsaved-220.png": {
+      "sequence": 3,
+      "sha256": "b8a653428d46c3b28fa91d25be48ac02eaa143b6c8d7bd6cc5c2c93cf13f0237"
+    },
+    "helix-temperature-220.png": {
+      "sequence": 5,
+      "sha256": "36da98bb46f6ff2b4c0df2c270417e4a1528b1cf084373bd77be8f949aca9cdd"
+    },
+    "helix-result-acknowledged.png": {
+      "sequence": 5,
+      "sha256": "575a0e3a726162be6b1e4a4d46ea3a4a3fe98b622a7078a45b27170c85697960"
+    }
+  },
+  "runtime_limitations": [
+    "The proof uses one controlled stock mock. Its status has no per-invocation identifier, so an out-of-band restart of the same filename before elapsed progress advances is indistinguishable.",
+    "A targetless Python audit prompt sometimes appears on a fresh Orca process. It was declined and the proof completed with only Tools granted."
+  ]
+}
