@@ -295,9 +295,7 @@ class RoundTrip:
             restore[kind] = {key: before[key] for key in changed}
         for kind, scope in SETTINGS:
             if restore[kind]:
-                if self.slots() != original_slots or self.settings(kind, **scope) != prepared["edited"][kind]:
-                    raise RuntimeError(f"The {kind} settings changed during native restoration.")
-                self.call("settings_set", type=kind, values=restore[kind], **scope)
+                self.restore_preset(kind, scope, origin, prepared, original_slots, restore[kind])
         if (
             self.snapshot(require_fixture=False) != origin or self.tower() != tower or self.slots() != original_slots
             or self.active_filament() != origin["names"]["filament"]
@@ -308,6 +306,29 @@ class RoundTrip:
         opened = self.call("project_open", path=str(self.fixture), discard_changes=True)
         if opened["opened"] != "project" or self.snapshot() != origin or self.slots() != original_slots:
             raise RuntimeError("Orca did not restore the original preset settings.")
+
+    def restore_preset(self, kind, scope, origin, prepared, original_slots, values):
+        editor = getattr(orca.host.preset, kind)
+        target = origin["names"][kind]
+        if self.is_closed():
+            raise RuntimeError("Orca closed during native restoration.")
+        transaction = editor.begin_update(slot_number=ORIGIN_SLOT) if kind == "filament" else editor.begin_update()
+        if (
+            transaction.target_name != target
+            or (kind == "filament" and transaction.slot_number != ORIGIN_SLOT)
+            or self.slots() != original_slots or self.settings(kind, **scope) != prepared["edited"][kind]
+        ):
+            raise RuntimeError(f"The {kind} target changed during native restoration.")
+        for key, value in values.items():
+            transaction.set(key, value)
+        if self.is_closed():
+            raise RuntimeError("Orca closed during native restoration.")
+        result = transaction.commit()
+        if (
+            result.target_name != target or set(result.keys) != values.keys() or result.dirty is not False
+            or (kind == "filament" and result.slot_assignment_changed)
+        ):
+            raise RuntimeError(f"Orca did not confirm the restored {kind} preset.")
 
     def apply(self, event):
         ready = self.journal

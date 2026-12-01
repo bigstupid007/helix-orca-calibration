@@ -50,6 +50,7 @@ class RoundTripTests(unittest.TestCase):
         self.active = A
         self.slot_map = {"1": A, "2": B}
         self.commits = 0
+        self.restore_commits = []
         self.proof = self.plugin.RoundTrip.__new__(self.plugin.RoundTrip)
         self.proof.storage = Path(temporary.name)
         self.proof.fixture = self.project
@@ -67,6 +68,8 @@ class RoundTripTests(unittest.TestCase):
         self.begin_update = Mock(side_effect=self.begin)
         self.plugin.orca.host.preset = SimpleNamespace(
             filament=SimpleNamespace(begin_update=self.begin_update),
+            process=SimpleNamespace(begin_update=lambda: self.begin("process")),
+            printer=SimpleNamespace(begin_update=lambda: self.begin("printer")),
         )
         self.request = {
             "schema": self.plugin.SCHEMA, "session": SESSION, "sequence": 1,
@@ -100,26 +103,32 @@ class RoundTripTests(unittest.TestCase):
         if command == "project_export":
             Path(args["path"]).write_bytes(b"; native test fixture\n")
             return {"export": "ok", "path": args["path"]}
-        if command == "settings_set":
-            self.edited["edited"][args["type"]].update(args["values"])
-            return {"applied": args["values"]}
         if command == "project_open":
             self.project = Path(args["path"])
             return {"opened": "project"}
         raise AssertionError(command)
 
-    def begin(self, **target):
-        self.assertEqual(target, {"slot_number": 1})
-        self.active = self.target
+    def begin(self, kind="filament", **scope):
+        slot = 1 if kind == "filament" else -1
+        self.assertEqual(scope, {"slot_number": 1} if kind == "filament" else {})
+        target = self.target if kind == "filament" else self.original["names"][kind]
+        if kind == "filament":
+            self.active = target
         staged = {}
 
         def commit():
-            self.commits += 1
-            self.edited["edited"]["filament"].update(staged)
-            return SimpleNamespace(target_name=A, slot_number=1, keys=list(staged),
-                                   slot_assignment_changed=False, dirty=True, shared_slots=[1])
+            if kind == "filament" and target != self.target:
+                raise RuntimeError("Stale slot mapping")
+            if self.project == self.proof.fixture:
+                self.commits += 1
+            else:
+                self.restore_commits.append(kind)
+            self.edited["edited"][kind].update(staged)
+            dirty = self.edited["edited"][kind] != self.original["saved"][kind]
+            return SimpleNamespace(target_name=target, slot_number=slot, keys=list(staged),
+                                   slot_assignment_changed=False, dirty=dirty, shared_slots=[1])
 
-        return SimpleNamespace(target_name=A, slot_number=1, set=staged.__setitem__, commit=commit)
+        return SimpleNamespace(target_name=target, slot_number=slot, set=staged.__setitem__, commit=commit)
 
     def message(self, message):
         self.plugin.write_record(self.proof.storage / "screen.json", message)
@@ -128,6 +137,7 @@ class RoundTripTests(unittest.TestCase):
         self.message(self.request)
         self.proof.tick()
         self.assertEqual(self.proof.journal["phase"], "ready")
+        self.begin_update.reset_mock()
         return {**self.request, "phase": "chosen", "value": 220,
                 "completion": self.proof.journal["file"],
                 **{key: self.proof.journal[key] for key in ("file", "digest", "bytes")}}
@@ -138,8 +148,8 @@ class RoundTripTests(unittest.TestCase):
         self.assertEqual(self.proof.journal["origin"], self.original)
         self.assertEqual(self.proof.journal["layers"], 150)
         calls = [call.args[0] for call in self.proof.call.call_args_list]
-        self.assertLess(calls.index("project_export"), calls.index("settings_set"))
-        self.assertLess(calls.index("settings_set"), calls.index("project_open"))
+        self.assertLess(calls.index("project_export"), calls.index("project_open"))
+        self.assertEqual(self.restore_commits, ["filament", "process", "printer"])
 
     def test_temporary_cleanup_preserves_unexpected_user_edit(self):
         original_call = self.call
@@ -154,7 +164,7 @@ class RoundTripTests(unittest.TestCase):
         self.message(self.request)
         self.proof.tick()
         self.assertEqual(self.proof.journal["phase"], "failed")
-        self.assertNotIn("settings_set", [call.args[0] for call in self.proof.call.call_args_list])
+        self.assertEqual(self.restore_commits, [])
         self.assertEqual(self.edited["edited"]["filament"]["filament_flow_ratio"], "0.95")
 
     def test_changed_temporary_key_value_blocks_cleanup(self):
@@ -245,7 +255,27 @@ class RoundTripTests(unittest.TestCase):
         self.message(self.request)
         self.proof.tick()
         self.assertEqual(self.proof.journal["phase"], "failed")
-        self.assertNotIn("settings_set", [call.args[0] for call in self.proof.call.call_args_list])
+        self.assertEqual(self.restore_commits, [])
+
+    def test_slot_change_during_restore_cannot_write_to_the_new_preset(self):
+        def interleave(**target):
+            tx = self.begin(**target)
+            commit = tx.commit
+
+            def change_slot_and_commit():
+                self.target = self.slot_map["1"] = B
+                return commit()
+
+            tx.commit = change_slot_and_commit
+            return tx
+
+        self.begin_update.side_effect = interleave
+        self.message(self.request)
+        self.proof.tick()
+        self.assertEqual(self.proof.journal["phase"], "failed")
+        self.assertEqual(self.restore_commits, [])
+        self.assertEqual(self.edited["edited"]["filament"]["nozzle_temperature"], "225")
+        self.assertEqual(self.edited["saved"], self.original["saved"])
 
 
 if __name__ == "__main__":
