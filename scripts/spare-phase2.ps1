@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('stage','launch','inspect','fingerprint','sync')][string]$Operation,
+    [ValidateSet('stage','launch','inspect','fingerprint')][string]$Operation,
     [string]$Run,
     [string]$Checkout
 )
@@ -20,7 +20,9 @@ $Browser = Join-Path $Data 'webview2'
 $Exe = Join-Path $Reference 'runtime\OrcaSlicer\orca-slicer.exe'
 $Dll = Join-Path $Reference 'runtime\OrcaSlicer\OrcaSlicer.dll'
 $Known = Join-Path $Root 'windows-access\devbox_known_hosts'
-$SSH = @('-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ClearAllForwardings=yes','-o',('UserKnownHostsFile=' + $Known))
+$SSH = @('-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ClearAllForwardings=yes',
+    '-o','ConnectTimeout=8','-o','ServerAliveInterval=10','-o','ServerAliveCountMax=2',
+    '-o',('UserKnownHostsFile=' + $Known))
 $EXEHash = '8cc6cad137577224f4728b27a054773bc4b573c45099ab9b2dccb30d9ac2b809'
 $DLLHash = 'cd6aa51f338d05bac4f556c9cd91455703512fb2b5f5e319755bbbce0e9660cf'
 
@@ -136,35 +138,5 @@ switch ($Operation) {
             Where-Object { $_.ParentProcessId -in $Pids -and $_.CommandLine -like ('*--user-data-dir=*' + $Browser + '*') } |
             ForEach-Object { $_.ProcessId })
         @{pids=$Pids;webview_pids=$Web} | ConvertTo-Json -Compress
-    }
-    'sync' {
-        $Incoming = Join-Path $Storage 'screen.incoming'
-        $Screen = Join-Path $Storage 'screen.json'
-        $Ready = Join-Path $Storage 'orca.json'
-        $Sent = $false
-        $Holding = & ssh.exe @SSH dev@192.168.1.114 "test -f '$Run/config/plugin-data/orcacal-phase2.json' && echo found"
-        if ($Holding -ceq 'found') {
-            Copy-SSH "dev@192.168.1.114:$Run/config/plugin-data/orcacal-phase2.json" $Incoming
-            $RunRecord = (Get-Content -LiteralPath $Incoming -Raw | ConvertFrom-Json).run
-            if ($null -ne $RunRecord) {
-                $Bytes = [Text.UTF8Encoding]::new($false).GetBytes(($RunRecord | ConvertTo-Json -Compress -Depth 12))
-                [IO.File]::WriteAllBytes($Incoming,$Bytes)
-                if (Test-Path -LiteralPath $Screen) { [IO.File]::Replace($Incoming,$Screen,$null) }
-                else { [IO.File]::Move($Incoming,$Screen) }
-                $Sent = $true
-            }
-        }
-        $Received = Test-Path -LiteralPath $Ready -PathType Leaf
-        if ($Received) {
-            $Receipt = Get-Content -LiteralPath $Ready -Raw
-            $Export = ($Receipt | ConvertFrom-Json).export
-            $Outgoing = Join-Path $Storage 'orca.outgoing'
-            [IO.File]::WriteAllText($Outgoing,$Receipt,[Text.UTF8Encoding]::new($false))
-            if ($Export -match '^phase2-[a-f0-9]{32}-[1-9][0-9]{0,3}\.gcode$') {
-                Copy-SSH (Join-Path $Storage $Export) "dev@192.168.1.114:$Run/spool/$Export"
-            }
-            Copy-SSH $Outgoing "dev@192.168.1.114:$Run/spool/orca.json"
-        }
-        @{sent=$Sent;received=$Received} | ConvertTo-Json -Compress
     }
 }

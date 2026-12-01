@@ -161,9 +161,14 @@ class RoundTrip:
     def settings(self, kind, **target):
         result = self.call("settings_list", type=kind, include_meta=False, **target)
         items = result["items"]
-        values = {item["key"]: item["value"] for item in items}
-        if not items or len(items) != len(values) or result.get("total", len(items)) != len(items):
+        if not items or result["total"] != len(items) or result["offset"] != 0:
             raise RuntimeError(f"Orca did not return all {kind} settings.")
+        values = {}
+        for item in items:
+            key, value = item["key"], item["value"]
+            if key in values and values[key] != value:
+                raise RuntimeError(f"Orca returned conflicting values for {kind} setting {key}.")
+            values[key] = value
         return values
 
     def objects(self):
@@ -216,7 +221,15 @@ class RoundTrip:
         initial = self.snapshot()
         original_slots = self.slots()
         app = self.call("app_state")
-        if app["project"]["dirty"] is not False or initial["edited"] != initial["saved"]:
+        # Orca adds the project's nozzle flow type to the edited printer
+        # inventory only. Keep it in the original snapshot and restoration
+        # checks; it is not an unsaved change to the printer preset.
+        edited_presets = dict(initial["edited"])
+        edited_presets["printer"] = {
+            key: value for key, value in initial["edited"]["printer"].items()
+            if key != "nozzle_volume_type"
+        }
+        if app["project"]["dirty"] is not False or edited_presets != initial["saved"]:
             raise RuntimeError("Use the clean disposable origin project and its saved fixture settings.")
         if initial["edited"]["process"].get("post_process") != "":
             raise RuntimeError("Use a process preset with no post-processing scripts.")

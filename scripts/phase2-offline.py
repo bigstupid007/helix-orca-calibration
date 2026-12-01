@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Issue 17 offline fixture runner and file mirror. It never starts a print."""
 from argparse import ArgumentParser
+from base64 import b64encode
 from hashlib import file_digest
 from importlib.util import module_from_spec, spec_from_file_location
 import json
@@ -156,10 +157,17 @@ def ps_quote(value):
     return "'" + str(value).replace("'", "''") + "'"
 
 
-def spare(run, operation):
+def spare_command(command, operation):
     spec = spec_from_file_location("spare_access", SCRIPTS / "spare-access.py")
     module = module_from_spec(spec)
     spec.loader.exec_module(module)
+    answer = module.request("exec", command, timeout=60)
+    if answer.get("exit_code") or answer.get("error") or answer.get("output_truncated"):
+        raise RuntimeError(f"Spare Phase 2 {operation} failed: {answer.get('stderr') or answer.get('error')}")
+    return json.loads(answer["stdout"])
+
+
+def spare(run, operation):
     script = SCRIPTS / "spare-phase2.ps1"
     command = f"""
 $Known = Join-Path $env:LOCALAPPDATA 'HelixOrcaCalibration\\windows-access\\devbox_known_hosts'
@@ -173,23 +181,45 @@ try {{
 if ($Actual -cne '{digest(script)}') {{ throw 'The Phase 2 test helper digest differs.' }}
 & ([scriptblock]::Create($Text)) -Operation {operation} -Run {ps_quote(run)} -Checkout {ps_quote(ROOT)}
 """
-    answer = module.request("exec", command, timeout=60)
-    if answer.get("exit_code") or answer.get("error") or answer.get("output_truncated"):
-        raise RuntimeError(f"Spare Phase 2 {operation} failed: {answer.get('stderr') or answer.get('error')}")
-    return json.loads(answer["stdout"])
+    return spare_command(command, operation)
 
 
-def receive(run, receipt):
-    if not receipt.get("received"):
-        return
-    source = run / "spool" / "orca.json"
-    record = load_json(source)
+def spare_mirror(run, session, screen="", export=""):
+    source = (SCRIPTS / "spare-phase2-mirror.ps1").read_text()
+    command = (
+        f"& {{\n{source}\n}} -Run {ps_quote(run)} -Session {ps_quote(session)}"
+        f" -Screen {ps_quote(screen)} -Export {ps_quote(export)}"
+    )
+    return spare_command(command, "sync" if not export else "fetch export")
+
+
+def sync(run):
     binding = load_json(run / "inbox" / "authority.json")
+    session = binding.get("session")
+    if binding.get("schema") != SCHEMA or not isinstance(session, str) or not re.fullmatch(r"[a-f0-9]{32}", session):
+        raise ValueError("Invalid proof run identity.")
+    screen_path = run / "config" / "plugin-data" / f"{PLUGIN}.json"
+    screen = ""
+    if screen_path.exists():
+        record = load_json(screen_path).get("run")
+        if record:
+            data = json.dumps(record, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+            if len(data) > 2500:
+                raise ValueError("Oversized Helix mailbox record.")
+            screen = b64encode(data).decode("ascii")
+    receipt = spare_mirror(run, session, screen=screen)
+    receive(run, receipt.get("record"), session)
+    return {"sent": receipt["sent"], "received": receipt.get("record") is not None}
+
+
+def receive(run, record, session):
+    if record is None:
+        return
     seq = record.get("sequence")
     if (
-        record.get("schema") != SCHEMA or record.get("session") != binding["session"]
+        record.get("schema") != SCHEMA or record.get("session") != session
         or type(seq) is not int or not 1 <= seq <= 1000
-        or record.get("job") != f"{binding['session']}-{seq}"
+        or record.get("job") != f"{session}-{seq}"
     ):
         raise ValueError("Spare sent a receipt outside the isolated run.")
     if record["phase"] == "ready":
@@ -205,6 +235,7 @@ def receive(run, receipt):
         artifact = run / "files" / record["file"]
         if not artifact.exists():
             transferred = run / "spool" / record["export"]
+            spare_mirror(run, session, export=record["export"])
             if transferred.stat().st_size != size or digest(transferred) != sha:
                 raise ValueError("Spare export differs from its receipt.")
             # The native printer sees a new file only after all bytes match.
@@ -212,7 +243,8 @@ def receive(run, receipt):
             artifact.chmod(0o400)
         if artifact.stat().st_size != size or digest(artifact) != sha:
             raise ValueError("The retained mock-printer artifact differs from its receipt.")
-    atomic(run / "inbox" / "orca.json", source.read_bytes())
+    data = json.dumps(record, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+    atomic(run / "inbox" / "orca.json", data)
 
 
 def main():
@@ -246,8 +278,7 @@ def main():
     elif args.op in ("sync", "mirror"):
         end = time.monotonic() + (args.seconds if args.op == "mirror" else 0)
         while True:
-            result = spare(run, "sync")
-            receive(run, result)
+            result = sync(run)
             if time.monotonic() >= end:
                 print(json.dumps(result))
                 break

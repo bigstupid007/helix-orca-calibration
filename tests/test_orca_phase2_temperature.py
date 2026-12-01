@@ -40,10 +40,11 @@ class RoundTripTests(unittest.TestCase):
                 "filament": {"nozzle_temperature": "210", "nozzle_temperature_initial_layer": "214",
                              "filament_flow_ratio": "0.97"},
                 "process": {"post_process": "", "initial_layer_print_height": "0.24"},
-                "printer": {"belt_printer": "0", "resonance_avoidance": "1"},
+                "printer": {"belt_printer": "0", "resonance_avoidance": "1", "nozzle_volume_type": "Standard"},
             },
         }
         self.original["saved"] = deepcopy(self.original["edited"])
+        self.original["saved"]["printer"].pop("nozzle_volume_type")
         self.edited = deepcopy(self.original)
         self.project = Path(temporary.name) / "origin.3mf"
         self.target = A
@@ -124,7 +125,10 @@ class RoundTripTests(unittest.TestCase):
             else:
                 self.restore_commits.append(kind)
             self.edited["edited"][kind].update(staged)
-            dirty = self.edited["edited"][kind] != self.original["saved"][kind]
+            preset_values = dict(self.edited["edited"][kind])
+            if kind == "printer":
+                preset_values.pop("nozzle_volume_type")
+            dirty = preset_values != self.original["saved"][kind]
             return SimpleNamespace(target_name=target, slot_number=slot, keys=list(staged),
                                    slot_assignment_changed=False, dirty=dirty, shared_slots=[1])
 
@@ -150,6 +154,29 @@ class RoundTripTests(unittest.TestCase):
         calls = [call.args[0] for call in self.proof.call.call_args_list]
         self.assertLess(calls.index("project_export"), calls.index("project_open"))
         self.assertEqual(self.restore_commits, ["filament", "process", "printer"])
+
+    def test_unrelated_edited_printer_setting_refuses_the_clean_fixture(self):
+        self.edited["edited"]["printer"]["resonance_avoidance"] = "0"
+        self.message(self.request)
+        self.proof.tick()
+        self.assertEqual(self.proof.journal["phase"], "failed")
+        self.assertNotIn("calibration_generate_test", [call.args[0] for call in self.proof.call.call_args_list])
+
+    def test_windows_settings_inventory_accepts_identical_duplicate_rows(self):
+        rows = [{"key": "resonance_avoidance", "value": "0"}] * 2
+        self.proof.call = Mock(return_value={"items": rows, "total": 2, "offset": 0})
+        values = self.plugin.RoundTrip.settings(self.proof, "printer")
+        self.assertEqual(values, {"resonance_avoidance": "0"})
+
+    def test_settings_inventory_rejects_conflicting_or_incomplete_rows(self):
+        rows = [{"key": "resonance_avoidance", "value": "0"},
+                {"key": "resonance_avoidance", "value": "1"}]
+        self.proof.call = Mock(return_value={"items": rows, "total": 2, "offset": 0})
+        with self.assertRaisesRegex(RuntimeError, "conflicting values"):
+            self.plugin.RoundTrip.settings(self.proof, "printer")
+        self.proof.call.return_value["total"] = 3
+        with self.assertRaisesRegex(RuntimeError, "did not return all"):
+            self.plugin.RoundTrip.settings(self.proof, "printer")
 
     def test_temporary_cleanup_preserves_unexpected_user_edit(self):
         original_call = self.call
