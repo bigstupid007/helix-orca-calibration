@@ -30,7 +30,10 @@ verified on devbox. [Official nightly release](https://github.com/OrcaSlicer/Orc
   and `project_export` through in-process `orca.host.tools.call`. The calibration
   command uses the same `Plater::calib_temp` operation as the native Calibration
   dialog. The plugin checks the reported parameters, slot, preset, model,
-  completed slice and local export before enabling the second action.
+  completed slice and local export before enabling the second action. The
+  generation receipt includes the project and object names and their counts.
+  Orca exposes the model ID in a separate object listing, so the plugin first
+  compares the receipt and live project, then retains the ID for later checks.
   [Native command source](https://github.com/OrcaSlicer/OrcaSlicer/blob/2aeb1488bdeb945a970c207009a85175e2d02718/src/slic3r/GUI/Mcp/Tools/PlateTools.cpp).
 - **Apply to Originating Preset** uses the native filament transaction. It
   binds the original 1-based slot without passing a replacement preset name.
@@ -66,7 +69,9 @@ slot assignments and nozzle-scaling setting for both export runs.
    through the native GUI. Repeat from equivalent clean inputs using the
    side-loaded [proof plugin](../plugin/orca_phase1_temperature.py). Compare
    both artifacts with the command below. The report retains raw hashes,
-   executable command comparison, layer heights and heater setpoints.
+   executable command comparison, layer heights, heater setpoints and extrusion
+  on successively higher layers in all three temperature bands. It requires
+  two distinct files. Capture provenance still comes from the Windows run.
 2. With A in slot 1 and B in slot 2, generate the proof, then open B's filament
    settings and keep the original project and slot assignments. If Orca
    prompts about the temporary calibration edits, discard those disposable

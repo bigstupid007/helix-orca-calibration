@@ -3,12 +3,17 @@
 import importlib.util
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
 
-PLUGIN = Path(__file__).resolve().parents[1] / "plugin" / "orca_phase1_temperature.py"
+ROOT = Path(__file__).resolve().parents[1]
+PLUGIN = ROOT / "plugin" / "orca_phase1_temperature.py"
+COMPARATOR = ROOT / "scripts" / "orca-phase1-compare.py"
+PROJECT = "Nozzle temperature test"
+TOWER = "temperature_tower"
 DATA = r"C:\Phase1\AppData\Local\HelixOrcaCalibration\phase1-2aeb1488\data"
 PRESET_A = "Phase 1 PLA A"
 PRESET_B = "Phase 1 PLA B"
@@ -28,6 +33,9 @@ class Host:
         self.saved = {PRESET_A: "210", PRESET_B: "205"}
         self.values = self.saved.copy()
         self.tower = 440
+        self.tower_name = TOWER
+        self.filament = 1
+        self.allow_readback = True
         self.slice_state = "done"
         self.slice_job = False
         self.export_state = "ok"
@@ -47,6 +55,7 @@ class Host:
         if name == "app_state":
             return {
                 "platform": "windows", "config_folder": self.data, "printer_technology": "FFF",
+                "project": {"name": PROJECT},
                 "network_plugin": {"loaded": False}, "mcp": {"serving": False},
                 "account": {"signed_in": False, "bambu_signed_in": False},
             }
@@ -64,10 +73,12 @@ class Host:
             value = self.post_process if key == "post_process" else self.values[self.edited]
             return {"items": [{"key": key, "value": value}]}
         if name == "object_list":
-            return {"plates": [{"index": 0, "objects": [{"id": self.tower}]}], "outside": []}
+            tower = {"id": self.tower, "name": self.tower_name, "filament": self.filament}
+            return {"plates": [{"index": 0, "objects": [tower]}], "outside": []}
         if name == "calibration_generate_test":
             return {
-                "test": "temperature", "params": {"start": 225, "end": 215},
+                "test": "temperature", "params": {"start": 225, "end": 215, "auto_scale": True},
+                "objects": 1, "plates": 1, "names": [TOWER], "project": PROJECT,
                 "presets_changed": {"filament": {"filament_slot": 1, "name": self.names[0]}},
             }
         if name == "plate_slice" and self.slice_job:
@@ -93,6 +104,7 @@ class Host:
             if self.names[slot_number - 1] != target:
                 raise RuntimeError("Stale slot mapping")
             self.values[target] = staged["nozzle_temperature"]
+            self.allow_tools = self.allow_readback
             return SimpleNamespace(
                 target_name=target, slot_number=slot_number, slot_assignment_changed=False,
                 keys=list(staged), dirty=self.values[target] != self.saved[target],
@@ -150,6 +162,19 @@ class TemperatureProofTests(unittest.TestCase):
             self.proof.generate()
         self.assertIsNone(self.proof.origin)
 
+    def test_rejects_substituted_object_before_slicing(self):
+        self.host.tower_name = "Unrelated model"
+        with self.assertRaisesRegex(RuntimeError, "does not match the generation receipt"):
+            self.proof.generate()
+        self.assertNotIn("plate_slice", [name for name, _ in self.host.calls])
+        self.assertIsNone(self.proof.origin)
+
+    def test_rejects_model_on_another_filament_before_slicing(self):
+        self.host.filament = 2
+        with self.assertRaisesRegex(RuntimeError, "one native Temperature tower"):
+            self.proof.generate()
+        self.assertNotIn("plate_slice", [name for name, _ in self.host.calls])
+
     def test_applies_only_to_original_preset_after_active_selection_changes(self):
         self.proof.generate()
         self.host.edited = PRESET_B
@@ -160,6 +185,14 @@ class TemperatureProofTests(unittest.TestCase):
         self.assertEqual(self.host.values, {PRESET_A: "220", PRESET_B: "205"})
         self.assertEqual(self.host.saved, {PRESET_A: "210", PRESET_B: "205"})
         self.assertIn("modified and unsaved", receipt)
+        self.assertIsNone(self.proof.origin)
+
+    def test_readback_denial_reports_committed_edit(self):
+        self.proof.generate()
+        self.host.allow_readback = False
+        receipt = self.proof.apply()
+        self.assertIn(f"Orca committed the edit to {PRESET_A}", receipt)
+        self.assertEqual(self.host.values[PRESET_A], "220")
         self.assertIsNone(self.proof.origin)
 
     def test_refuses_existing_reassignment_before_binding(self):
@@ -208,6 +241,58 @@ class TemperatureProofTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no post-processing scripts"):
             self.proof.generate()
         self.assertNotIn("calibration_generate_test", [name for name, _ in self.host.calls])
+
+
+class ArtifactComparisonTests(unittest.TestCase):
+    PRINTED = (
+        "M104 S150\nM109 S225\n;Z:0.2\nG1 X4 Y5 E1\n"
+        ";Z:10.2\nM104 S220\nG1 X5 Y6 E2\n"
+        ";Z:20.2\nM104 S215\nG1 X6 Y7 E3\nM104 S0\n"
+    )
+
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.native = Path(temp.name) / "native.gcode"
+        self.plugin = Path(temp.name) / "plugin.gcode"
+        spec = importlib.util.spec_from_file_location("orca_phase1_compare", COMPARATOR)
+        self.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.module)
+
+    def test_independent_artifacts_may_differ_only_in_comments(self):
+        self.native.write_text("; native header\n" + self.PRINTED)
+        self.plugin.write_text("; plugin header\n" + self.PRINTED)
+        report = self.module.compare(self.native, self.plugin)
+        self.assertTrue(report["pass"])
+        self.assertFalse(report["identical_bytes"])
+
+    def test_rejects_aliases_to_same_file(self):
+        self.native.write_text(self.PRINTED)
+        self.plugin.hardlink_to(self.native)
+        report = self.module.compare(self.native, self.plugin)
+        self.assertFalse(report["pass"])
+        self.assertFalse(report["distinct_artifacts"])
+
+    def test_rejects_heater_commands_without_extrusion(self):
+        for path in (self.native, self.plugin):
+            path.write_text(";Z:0.2\nM104 S225\n;Z:10.2\nM104 S220\n;Z:20.2\nM104 S215\n")
+        report = self.module.compare(self.native, self.plugin)
+        self.assertFalse(report["pass"])
+        self.assertTrue(report["expected_temperature_bands"])
+        self.assertFalse(report["same_printed_bands"])
+
+    def test_rejects_all_bands_printed_on_one_layer(self):
+        program = self.PRINTED.replace(";Z:10.2\n", "").replace(";Z:20.2\n", "")
+        for path in (self.native, self.plugin):
+            path.write_text(program)
+        self.assertFalse(self.module.compare(self.native, self.plugin)["pass"])
+
+    def test_rejects_different_toolpath(self):
+        self.native.write_text(self.PRINTED)
+        self.plugin.write_text(self.PRINTED.replace("G1 X5 Y6 E2", "G1 X9 Y6 E2"))
+        report = self.module.compare(self.native, self.plugin)
+        self.assertFalse(report["pass"])
+        self.assertIsNotNone(report["first_different_executable_command"])
 
 
 if __name__ == "__main__":

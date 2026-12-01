@@ -124,13 +124,15 @@ class Proof:
         if self.setting("post_process", "process") != "":
             raise RuntimeError("Use a process preset with no post-processing scripts.")
 
-    def tower_id(self):
+    def tower(self):
         listing = self.call("object_list")
         plates = listing["plates"]
         if len(plates) == 1 and plates[0]["index"] == 0 and not listing["outside"]:
             objects = plates[0]["objects"]
-            if len(objects) == 1 and type(objects[0]["id"]) is int:
-                return objects[0]["id"]
+            if len(objects) == 1:
+                tower = objects[0]
+                if type(tower["id"]) is int and tower["filament"] == ORIGIN_SLOT:
+                    return tower
         raise RuntimeError("The proof needs one native Temperature tower on the first plate.")
 
     def generate(self):
@@ -153,12 +155,21 @@ class Proof:
             generated["test"] != "temperature"
             or generated["params"]["start"] != 225
             or generated["params"]["end"] != 215
+            or generated["params"]["auto_scale"] is not True
             or filament["filament_slot"] != ORIGIN_SLOT
             or filament["name"] != preset
             or self.origin_slot_name() != preset
         ):
             raise RuntimeError("Orca returned a different calibration or filament. Generate again.")
-        tower = self.tower_id()
+        tower = self.tower()
+        if (
+            generated["objects"] != 1
+            or generated["plates"] != 1
+            or generated["names"] != [tower["name"]]
+            or self.call("app_state")["project"]["name"] != generated["project"]
+        ):
+            raise RuntimeError("The current model does not match the generation receipt.")
+        tower_id = tower["id"]
         sliced = self.call("plate_slice", plates=0, timeout_s=120)
         plates = sliced["plates"]
         if (
@@ -167,7 +178,7 @@ class Proof:
             or plates[0]["index"] != 0
             or plates[0]["outcome"] != "ok"
             or not plates[0].get("layers")
-            or self.tower_id() != tower
+            or self.tower()["id"] != tower_id
         ):
             raise RuntimeError("Orca did not finish slicing this Temperature tower.")
         self.require_no_post_processing()
@@ -175,25 +186,25 @@ class Proof:
         if (
             exported["export"] != "ok"
             or PureWindowsPath(exported["path"]) != path
-            or self.tower_id() != tower
+            or self.tower()["id"] != tower_id
             or self.origin_slot_name() != preset
         ):
             raise RuntimeError("Orca did not confirm export of the originating tower.")
-        self.origin = (preset, tower)
+        self.origin = (preset, tower_id)
         return f"Exported {path.name} to plugin storage for {preset} in slot {ORIGIN_SLOT}."
 
-    def require_origin(self, preset, tower):
-        if self.origin_slot_name() != preset or self.tower_id() != tower:
+    def require_origin(self, preset, tower_id):
+        if self.origin_slot_name() != preset or self.tower()["id"] != tower_id:
             self.origin = None
             raise RuntimeError("The originating slot or tower changed. Generate a new proof.")
 
     def apply(self):
         if self.origin is None:
             raise RuntimeError("Generate and export a tower first.")
-        preset, tower = self.origin
+        preset, tower_id = self.origin
         self.isolated_data_dir()
         self.require_disposable(preset)
-        self.require_origin(preset, tower)
+        self.require_origin(preset, tower_id)
 
         # A preset_name argument can reassign the slot. Bind its current mapping
         # instead, then verify what Orca actually bound before staging a value.
@@ -201,7 +212,7 @@ class Proof:
         if transaction.target_name != preset or transaction.slot_number != ORIGIN_SLOT:
             self.origin = None
             raise RuntimeError("Orca bound a different filament. Generate a new proof.")
-        self.require_origin(preset, tower)
+        self.require_origin(preset, tower_id)
         transaction.set(RESULT_KEY, RESULT_C)
         self.require_open()
         self.origin = None
@@ -213,9 +224,14 @@ class Proof:
             or list(result.keys) != [RESULT_KEY]
             or ORIGIN_SLOT not in result.shared_slots
             or not result.dirty
-            or str(self.setting(RESULT_KEY, "filament", filament_slot=ORIGIN_SLOT)) != RESULT_C
         ):
-            raise RuntimeError("Orca returned from commit without confirming the unsaved 220°C result.")
+            return f"Orca completed the transaction. Inspect the value and unsaved state of {preset}."
+        try:
+            edited = self.setting(RESULT_KEY, "filament", filament_slot=ORIGIN_SLOT)
+        except (orca.host.tools.ToolError, RuntimeError, KeyError, TypeError, StopIteration):
+            edited = None
+        if edited != RESULT_C:
+            return f"Orca committed the edit to {preset}. Check its value and unsaved state in Filament settings."
         slots = ", ".join(map(str, result.shared_slots))
         return f"{preset} · 220°C · modified and unsaved. Affects filament slots {slots}."
 
