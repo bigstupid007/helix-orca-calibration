@@ -1,5 +1,14 @@
 # Findings
 
+## Issue #18 Voron compatibility
+
+The installed Helix beta.12 build permits Agent events and per-file
+metadata reads with the existing Storage grant. Its stock Print screen
+provides the owner action. Moonraker job history only sees state changes
+that reach its subscription. The phase-specific observer uses the
+retained file-open responses and Klipper's SD-card work log as additional
+execution evidence. See the [Phase 3 qualification record](HELIX_ORCA_PHASE3.md).
+
 ## Issue #17 paired Temperature proof
 
 HelixScreen 1.1.1 started the exact tower sliced and exported by the isolated

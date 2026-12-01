@@ -1,5 +1,12 @@
 # Helix-Orca Calibration
 
+## Issue #18 — Phase 3 live Temperature qualification
+
+The in-progress Voron proof uses the installed Helix beta.12 build, the
+qualified Windows Orca nightly and independent Moonraker execution evidence.
+The [Phase 3 qualification record](docs/HELIX_ORCA_PHASE3.md) describes the
+storage-only integration, owner Start gate and current target status.
+
 ## Issue #17 — Phase 2 offline Temperature round trip
 
 The Founder-authorized offline Temperature round trip passed with HelixScreen

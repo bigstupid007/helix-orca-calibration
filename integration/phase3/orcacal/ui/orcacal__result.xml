@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<component>
+  <!-- The answer, asked as a dialog when the calibration print completes. It
+       waits behind the app's own print-complete dialog. The dropdown is filled
+       from the completed native job and writes its pick back through bind_value. -->
+  <api>
+    <prop name="opts" type="string" default=""/>
+  </api>
+  <consts>
+    <px name="orcacal__pick_w_small" value="160"/>
+    <px name="orcacal__pick_w_medium" value="220"/>
+    <px name="orcacal__pick_w_large" value="320"/>
+  </consts>
+  <view extends="ui_dialog" width="content" height="content" align="center" flex_flow="column" style_pad_gap="0">
+    <modal_header title="Which band printed best?"
+                  title_tag="Which band printed best?" icon_name="orcacal__result_icon"
+                  title_name="orcacal__result_title" close_name="orcacal__result_close"/>
+    <lv_obj name="orcacal__result_body"
+            width="content" height="content" flex_flow="column" style_pad_all="#space_lg" style_pad_gap="#space_sm"
+            style_bg_opa="0" style_border_width="0" scrollable="false">
+      <text_small name="orcacal__result_context" width="#orcacal__pick_w"
+                  bind_text="orcacal__context" long_mode="wrap" style_text_color="#text_muted"/>
+      <lv_dropdown name="orcacal__result_choice"
+                   width="#orcacal__pick_w" options="$opts" bind_value="orcacal__choice"/>
+    </lv_obj>
+    <modal_button_row primary_text="Use this"
+                      primary_tag="Use this" primary_callback="plugin_event"
+                      primary_user_data="orcacal__accept" secondary_text="Later" secondary_tag="Later"
+                      secondary_callback="plugin_event" secondary_user_data="orcacal__later"
+                      primary_name="orcacal__use" secondary_name="orcacal__later_btn"
+                      tertiary_name="orcacal__result_t" quaternary_name="orcacal__result_q"
+                      tertiary_divider_name="orcacal__result_dt"
+                      quaternary_divider_name="orcacal__result_dq"/>
+  </view>
+</component>

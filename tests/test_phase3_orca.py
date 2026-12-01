@@ -1,0 +1,112 @@
+from copy import deepcopy
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SESSION = "a" * 32
+ORIGIN = "Phase 3 ASA"
+OTHER = "Phase 3 other disposable filament"
+
+
+class ToolError(Exception):
+    pass
+
+
+def load_plugin():
+    orca = SimpleNamespace(
+        plugin=lambda cls: cls, base=object,
+        script=SimpleNamespace(ScriptPluginCapabilityBase=object),
+        host=SimpleNamespace(tools=SimpleNamespace(ToolError=ToolError)),
+    )
+    spec = spec_from_file_location("temperature_phase3", ROOT / "plugin/orca_phase3_temperature.py")
+    plugin = module_from_spec(spec)
+    with patch.dict("sys.modules", {"orca": orca}):
+        spec.loader.exec_module(plugin)
+    return plugin
+
+
+class Phase3OrcaTests(unittest.TestCase):
+    def setUp(self):
+        self.plugin = load_plugin()
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.proof = self.plugin.RoundTrip.__new__(self.plugin.RoundTrip)
+        self.proof.storage = Path(folder.name)
+        self.proof.fixture = self.proof.storage / "origin.3mf"
+        self.proof.session = SESSION
+        self.proof.authority = {"session": SESSION, "start": 270, "end": 260}
+        self.proof.isolated = Mock()
+        self.proof.is_closed = lambda: False
+        self.proof.call = Mock(return_value={"project": {"path": str(self.proof.fixture)}})
+        filament = {"nozzle_temperature": "260", "nozzle_temperature_initial_layer": "265", "flow_ratio": "0.98"}
+        self.origin = {
+            "names": {"filament": ORIGIN, "printer": "Phase 3 Voron", "process": "Phase 3 process"},
+            "saved": {"filament": dict(filament)},
+            "edited": {"filament": dict(filament)},
+        }
+        self.slots = {"1": ORIGIN, "2": OTHER}
+        self.snapshot = deepcopy(self.origin)
+        self.proof.snapshot = lambda: deepcopy(self.snapshot)
+        self.proof.slots = lambda: dict(self.slots)
+        self.proof.target = lambda: self.slots["1"]
+        self.proof.active_filament = lambda: OTHER
+        self.request = {
+            "schema": self.plugin.SCHEMA, **self.proof.authority,
+            "job": SESSION + "-1", "sequence": 1,
+        }
+        file = "phase3-" + SESSION + "-1-" + "c" * 64 + ".gcode"
+        self.ready = dict(self.request, phase="ready", file=file, digest="c" * 64,
+                          bytes=914428, origin=self.origin, origin_slots=dict(self.slots))
+        self.result = dict(self.request, phase="chosen", file=file, digest="c" * 64, bytes=914428,
+                           completion=file, value=270, history_job_id="00002C", history_verified=True)
+        self.proof.journal = self.ready
+        tx = SimpleNamespace(target_name=ORIGIN, slot_number=1, set=Mock(), commit=Mock(side_effect=self.commit))
+        self.tx = tx
+        self.begin = Mock(return_value=tx)
+        self.plugin.orca.host.preset = SimpleNamespace(filament=SimpleNamespace(begin_update=self.begin))
+
+    def commit(self):
+        self.snapshot["edited"]["filament"]["nozzle_temperature"] = "270"
+        return SimpleNamespace(
+            target_name=ORIGIN, slot_number=1, keys=["nozzle_temperature"],
+            slot_assignment_changed=False, dirty=True, shared_slots=[1],
+        )
+
+    def test_selected_material_range_and_single_request_are_required(self):
+        self.assertEqual(self.plugin.validate_message(self.request, self.proof.authority), 1)
+        for changes in ({"start": 225, "end": 215}, {"sequence": 2, "job": SESSION + "-2"}):
+            with self.assertRaises(ValueError):
+                self.plugin.validate_message(dict(self.request, **changes), self.proof.authority)
+
+    def test_history_proof_is_required_before_native_write(self):
+        for changes in ({"history_verified": False}, {"history_job_id": "000000"}, {"digest": "f" * 64}):
+            self.assertIn("Ignored", self.proof.apply(dict(self.result, **changes)))
+        self.begin.assert_not_called()
+
+    def test_native_write_targets_origin_while_other_preset_is_active(self):
+        self.assertIn("modified and unsaved", self.proof.apply(self.result))
+        self.begin.assert_called_once_with(slot_number=1)
+        self.tx.set.assert_called_once_with("nozzle_temperature", "270")
+        self.assertEqual(self.snapshot["saved"], self.origin["saved"])
+        self.assertEqual(self.snapshot["edited"]["filament"]["nozzle_temperature_initial_layer"], "265")
+        self.assertEqual(self.proof.journal["history_job_id"], "00002C")
+        self.assertNotIn("origin_slots", self.plugin.read_record(self.proof.storage / "orca.json"))
+
+    def test_changed_slot_map_refuses_before_native_transaction(self):
+        self.slots["2"] = ORIGIN
+        with self.assertRaisesRegex(RuntimeError, "Result refused"):
+            self.proof.apply(self.result)
+        self.begin.assert_not_called()
+
+    def test_discard_and_exact_replay_do_not_reapply(self):
+        self.proof.apply(self.result)
+        self.snapshot = deepcopy(self.origin)
+        self.plugin.write_record(self.proof.storage / "screen.json", self.result)
+        self.assertIn("unsaved edit is absent", self.proof.tick())
+        self.assertEqual(self.snapshot, self.origin)
+        self.tx.commit.assert_called_once()
