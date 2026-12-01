@@ -39,7 +39,9 @@ the [Phase 1 proof](ORCA_PHASE1_PROOF.md), commit
   prepared working copy. It checks the exact native change receipt, restores
   those temporary keys, and reopens the original disposable project before
   publishing Ready. The experiment requires a clean saved fixture and refuses
-  a dirty origin. Restoration stops on intervening edits or context changes.
+  a dirty origin. Restoration uses target-bound transactions. Its guards
+  cover the tracked preset settings, slot assignments and owned disposable
+  generated project.
 - On return, Orca rechecks the original project path, disposable preset in
   slot 1 and saved and edited settings. It never supplies a preset name to
   `begin_update`, which could reassign the slot. Only the normal nozzle
@@ -96,8 +98,12 @@ binary requires its own recorded SHA-256 and runtime qualification.
 
 ## Evidence status
 
-Issue #17 records the native Helix and host-contract results separately from
-the paired Spare run. The native Helix-only fixture connects a previously
-verified Phase 1 export to the stock mock. A fixture receipt can exercise
-Helix’s duplicate and restart handling. The paired Windows runtime is the
-acceptance gate for Phase 2.
+The native Helix run used a verified Phase 1 export and fixture
+acknowledgements. It verified idle Prepare, the matching stock mock Start and
+completion, the native 220°C return, wrong-job rejection and restart before
+Start and after selection. A second native run restarted during printing and
+required a fresh job. The Python checks use a host-contract fake.
+
+Spare’s temporary access worker was disconnected during these runs. The paired
+Windows runtime, native preset edit and normal-profile fingerprint comparison
+remain pending in [Issue #17](https://github.com/bigstupid007/helix-orca-calibration/issues/17).
