@@ -1,5 +1,16 @@
 # Helix-Orca Calibration
 
+## Issue #16 — Windows Orca Phase 1 experiment
+
+The November 30, 2026 Phase 1 authorization covers two offline actions in a
+portable Windows nightly on Spare. The [two-button plugin](plugin/orca_phase1_temperature.py)
+generates, slices and exports a native 225–215°C Temperature tower, then
+applies a simulated 220°C nozzle temperature to its originating disposable
+filament preset as an unsaved edit. Its [proof record](docs/ORCA_PHASE1_PROOF.md)
+tracks the exact build, verification and remaining limitations.
+[Issue #16](https://github.com/bigstupid007/helix-orca-calibration/issues/16)
+is the active experimental scope.
+
 ## Issue #12 — accepted physical Temperature calibration
 
 Founder accepted [Issue #12](https://github.com/bigstupid007/helix-orca-calibration/issues/12)
@@ -24,9 +35,9 @@ manual recovery after fresh verification. No queued API, delay workaround,
 notification change, upstream patch or profile writeback is introduced.
 October 15 nightly remains preferred; Alpha has no physical adoption.
 
-**Implementation stops after closeout.** The next activity is a fresh
-Founder-led review of the overall Helix–Orca goal. No further print, firmware/
-printer configuration change, profile writeback or new build is authorized.
+**Issue #12 stopped at closeout.** The November 30, 2026 Phase 1 experiment is
+a separate offline authorization. The accepted physical milestone remains
+recorded in Issue #12.
 
 ## Issue #1 — native Helix calibration foundation
 

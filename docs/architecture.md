@@ -1,5 +1,13 @@
 # Architecture
 
+## Issue #16 Orca Phase 1 experiment
+
+The experimental plugin runs inside the isolated Windows nightly. Its Script
+worker calls Orca's own Temperature, slice and export tools and uses Orca's
+staged filament preset transaction for the simulated result. The
+[Phase 1 proof record](ORCA_PHASE1_PROOF.md) describes the target, slot checks
+and evidence. Issue #14 and draft PR #15 retain the October architecture.
+
 ## Issue #1 HelixScreen foundation
 
 `helix-plugin/orcacal/` is an independent permissionless Lua plugin for the

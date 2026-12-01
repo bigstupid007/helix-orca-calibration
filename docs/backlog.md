@@ -1,5 +1,11 @@
 # Backlog
 
+## Authorized: Issue #16 Orca Phase 1 experiment
+
+[Issue #16](https://github.com/bigstupid007/helix-orca-calibration/issues/16)
+covers the two offline Orca actions on Spare and stops at their validation.
+See the [exact target and proof record](ORCA_PHASE1_PROOF.md).
+
 ## Accepted: Issue #10 — official OrcaSlicer 2.5.0 Alpha qualification
 
 - [x] Verify isolated OSS identity, accepted Issue #8 / PR #9 baseline and no overlapping active work.

@@ -1,5 +1,10 @@
 # Findings
 
+## Issue #16 Orca Phase 1 evidence
+
+The [Phase 1 proof record](ORCA_PHASE1_PROOF.md) tracks the exact November 30
+nightly, source findings, local regressions and Windows observations.
+
 ## Issue #1 verified HelixScreen baseline
 
 - Authority: HelixScreen `v1.1.0-beta.4`, commit
