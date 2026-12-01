@@ -2,10 +2,11 @@
 
 ## Issue #18 — Phase 3 live Temperature qualification
 
-The in-progress Voron proof uses the installed Helix beta.12 build, the
-qualified Windows Orca nightly and independent Moonraker execution evidence.
-The [Phase 3 qualification record](docs/HELIX_ORCA_PHASE3.md) describes the
-storage-only integration, owner Start gate and current target status.
+The isolated Orca nightly on Spare generated the 270/265/260°C ASA tower
+and returned a simulated result to the originating disposable preset as an
+unsaved edit. Stock Helix dispatched the native file under its original
+name in the offline fixture. The [Phase 3 qualification record](docs/HELIX_ORCA_PHASE3.md)
+tracks the physical plate check, reversible installation and owner Start.
 
 ## Issue #17 — Phase 2 offline Temperature round trip
 

@@ -64,32 +64,82 @@ fresh SD-card entry and an EOF and exit at its recorded byte count. The
 actual configuration identified CoreXY, the stock start
 and end macros and no registered Helix skip wrapper commands.
 
-Spoolman identified the active spool as ELEGOO ASA, with recorded reference
-settings of 265°C nozzle and 95°C bed. The final calibration range requires
-the matching selected disposable Orca profile and the physical spool check.
-The accepted Phase 2 PLA range remains historical evidence.
+Spoolman and Helix both identified the external spool as ELEGOO ASA.
+The recorded material settings include 265°C nozzle and 95°C bed. The
+read-only Voron configuration has a stored 100°C bed mesh and room for the
+native tower's motion bounds.
+
+## Native offline qualification
 
 The source-matched beta.12 developer binary opened the native chooser and
-Temperature overlay in an isolated network-disabled container. The
+Temperature overlay at 11 viewports in a network-disabled container. The
 preparation and result controls stayed hidden without a qualified receipt.
-This verifies the closed state on the deployed Helix source version. The
-actual stock Print dispatch and final Voron G-code still require preflight.
+GPT-6.2 Astra cleared the reviewed candidate
+`7636db8fbcaca91cc175fe0b4921754b09969805`. All 34 focused Phase 3 checks
+passed independently. The full suite passed 310 tests.
+
+The isolated Windows nightly at
+`2aeb1488bdeb945a970c207009a85175e2d02718` ran on Spare with its own Orca
+and WebView2 data trees and the script's Tools permission. The actual
+Voron printer and process settings came from the native embedded profiles
+of a completed ASA job, checked against the copied source presets. The
+filament came from the byte-matched saved ASA preset. The nightly expanded
+one Marlin-specific machine limit from `0.01` to `0.01,0.01` on project
+load. The first rehearsal correctly held its export on this difference.
+Orca's official preset save API carried the expanded representation into
+the backed-up disposable Klipper machine copy. The effective normal-mode
+value stayed at 0.01 mm. The full preset and slot snapshots matched across
+the subsequent native reopens.
+
+The 270/265/260°C tower covered 150 layers in three bands of 10 mm. A
+simulated 265°C choice modified the normal nozzle target for Direct Drive
+Standard in slot 1 and stayed unsaved. All saved settings, the five
+inactive variant entries and the first-layer nozzle values matched the
+baseline. An identical delivery and a conflicting replay retained the
+original acknowledgment. The 1,435 normal Orca profile files had the same
+aggregate SHA-256 before and after the Windows work.
+[Native evidence](evidence/issue-18/offline.json) ·
+[Unsaved rehearsal result](evidence/issue-18/spare-265-unsaved.png)
+
+The original High Temp Plate copy generated a 110°C bed target, consistent
+with the previous ASA print. ELEGOO recommends a bed range of 90–100°C.
+A separate disposable copy uses 100°C for the bed and first layer.
+The original copied filament and its saved project were retained. Both
+native exports used the same 270/265/260°C nozzle commands and motion.
+The only executable differences were the two bed temperature arguments.
+Stock Print in a network-disabled, single-spool ASA fixture dispatched the
+exact 100°C hash-named file and reached completion. The offline rehearsal
+ID and file are for qualification. The live procedure requires a fresh
+owner Prepare action and a fresh exact-file preflight.
+[Stock mock completion](evidence/issue-18/stock-100-mock-complete.png) ·
+[ELEGOO ASA specifications](https://www.elegoo.com/products/asa-filament-1-75mm-colored-1kg)
 
 ## Access and recovery
 
 The exact Windows launch entry point is in the
 [Spare access runbook](SPARE_TEST_ACCESS.md#verified-spare-launch).
-The target's 17 currently installed plugin files and original storage were
-captured privately before any installation and the files were SHA-256
-verified. Phase 3 uses a dedicated storage key. A reversible installation
-must preserve the prior plugin package and the canonical values of its two
-existing storage keys. The previous package and those values must be checked
-after rollback. A completed run must also verify the normal Windows Orca
-profile fingerprint and retain the disposable artifact and result receipts.
+The target's 17 installed plugin files and original storage were captured
+privately and checked against readback. The saved baseline includes
+`v1_parameter_drafts` and `v1_session`. Phase 3 uses a dedicated storage key
+and the existing `storage` grant.
+
+Stage the reviewed package in the existing Moonraker config qualification
+folder outside the watched plugin tree. Verify the six candidate file
+hashes and the retained original before swapping. Keep the exact original
+directory under that qualification folder while the new package occupies
+`helixscreen/plugins/orcacal`. Helix beta.12 resynchronizes that path on
+Moonraker file-list notifications. For rollback, park the Phase 3 directory
+under the qualification folder, move the retained original to the watched
+path and compare all 17 file hashes and both previous storage values. After
+an interrupted move, locate both directories and verify their hashes before
+another move. Any G-code retained as proof belongs to the specific run that
+produced it. [Pinned Helix plugin sync](https://github.com/prestonbrown/helixscreen/blob/00a9fe6030c37d56748b2122b41fd36de1fdf831/src/plugin/plugin_source_app.cpp)
 
 ## Current status
 
-Spare access remains required to qualify the actual copied presets and
-prepare the exact native artifact. The Voron is still on the original
-package. The physical test has not started. [Issue #18](https://github.com/bigstupid007/helix-orca-calibration/issues/18)
-records the current checkpoint and exact evidence boundary.
+The 100°C fixture passed the offline native rehearsal. The Voron was idle
+with its original package and empty Phase 3 file and storage checks at the
+checkpoint. The physical qualification awaits the owner's confirmation of
+the installed build plate and then the owner-started test. Live installation,
+exact-file publication and physical completion remain open.
+[Issue #18 checkpoint](https://github.com/bigstupid007/helix-orca-calibration/issues/18#issuecomment-7301730892)

@@ -1,0 +1,137 @@
+{
+  "date_local": "2026-11-30",
+  "issue": 18,
+  "phase": "offline passed; physical gate open",
+  "source_review": {
+    "model": "GPT-6.2 Astra",
+    "candidate": "7636db8fbcaca91cc175fe0b4921754b09969805",
+    "independent_focused_tests_passed": 34,
+    "repository_tests_passed": 310
+  },
+  "spare": {
+    "orca_source": "2aeb1488bdeb945a970c207009a85175e2d02718",
+    "orca_runtime_version": "02.08.01.55",
+    "orca_executable_sha256": "8cc6cad137577224f4728b27a054773bc4b573c45099ab9b2dccb30d9ac2b809",
+    "orca_dll_sha256": "cd6aa51f338d05bac4f556c9cd91455703512fb2b5f5e319755bbbce0e9660cf",
+    "installed_script_sha256": "e9b925c10b15db845cfbf8fc0fc1e517321085f40b0914cf6478e4d9d5d99688",
+    "isolated_datadir_and_webview2": true,
+    "script_grants": [
+      "tools"
+    ],
+    "targetless_audit_request_denied": true,
+    "normal_profile_files": 1435,
+    "normal_profile_sha256_before_and_after": "bfcf217fa5c14b18693c7db7fb623df31e7cb9e3316e2fd6530349577a2022b6",
+    "machine_normalization": {
+      "field": "machine_max_junction_deviation",
+      "before": "0.01",
+      "after": "0.01,0.01",
+      "scope": "backed-up disposable Klipper machine preset",
+      "round_trip_matched": true
+    }
+  },
+  "native_110c_reference": {
+    "digest": "6288a266d33a8ad29dcddd206315c38fbd56e442420a6eec3878dcc67db3a640",
+    "bytes": 1089682,
+    "layers": 150
+  },
+  "native_100c_rehearsal": {
+    "digest": "7547885d055e419fec936e0980fb3a805fe55a85dd5fab3da2749e81e8d6909d",
+    "bytes": 1089678,
+    "layers": 150,
+    "fixture_sha256": "e31db9b2f492fea210b01557e2a78294e6d25c3acb999101a7dade40207f148e",
+    "plate": "High Temp Plate",
+    "original_copied_110c_filament_preserved": true,
+    "nozzle_bands": [
+      {
+        "temperature_c": 270,
+        "min_z": 0.2,
+        "max_z": 10.0
+      },
+      {
+        "temperature_c": 265,
+        "min_z": 10.2,
+        "max_z": 20.0
+      },
+      {
+        "temperature_c": 260,
+        "min_z": 20.2,
+        "max_z": 30.0
+      }
+    ],
+    "motion_bounds_mm": {
+      "X": [
+        121.272,
+        177.255
+      ],
+      "Y": [
+        136.409,
+        163.584
+      ],
+      "Z": [
+        0.2,
+        30.0
+      ]
+    },
+    "estimated_seconds": 1147.0,
+    "only_executable_differences_from_110c": [
+      [
+        "PRINT_START BED_TEMP=110 EXTRUDER_TEMP=270",
+        "PRINT_START BED_TEMP=100 EXTRUDER_TEMP=270"
+      ],
+      [
+        "M140 S110",
+        "M140 S100"
+      ]
+    ]
+  },
+  "simulated_265c_result": {
+    "before": "260,260,260,260,260,260",
+    "edited": "265,260,260,260,260,260",
+    "saved": "260,260,260,260,260,260",
+    "first_layer": "260,260,260,260,260,260",
+    "only_setting_changed": "nozzle_temperature",
+    "all_saved_presets_exact": true,
+    "slot": 1,
+    "first_and_conflicting_duplicate_acknowledgments_match": true,
+    "visible_unsaved_edit": true
+  },
+  "native_helix": {
+    "source": "00a9fe6030c37d56748b2122b41fd36de1fdf831",
+    "developer_binary_sha256": "63a74af999e2b2fc1fbafb9b34cf04e0bbf34a1f77646af895bcd71f1c148547",
+    "closed_viewports_passed": 11,
+    "stock_100c_mock": {
+      "configured_type": "Voron 2.4",
+      "material": "ASA",
+      "network": "none",
+      "filename": "phase3-d2c78dd2940d4adfa5280c4e8757afbd-1-7547885d055e419fec936e0980fb3a805fe55a85dd5fab3da2749e81e8d6909d.gcode",
+      "sha256": "7547885d055e419fec936e0980fb3a805fe55a85dd5fab3da2749e81e8d6909d",
+      "starts": 1,
+      "complete": true
+    }
+  },
+  "voron_read_only": {
+    "checked_configuration_sha256": "66c2942f70f221160d4a9b7490028d635ab8ef10ea5f00f502cbdfeb3e90529a",
+    "target_idle": true,
+    "queue_empty": true,
+    "live_phase3_storage_present": false,
+    "live_phase3_file_present": false,
+    "original_plugin_files_match": 17,
+    "active_material": "ELEGOO ASA",
+    "motion_within_configured_axes": true,
+    "100c_mesh_present": true,
+    "macro_family_seen_in_previous_completed_asa_job": true,
+    "physical_plate_confirmation": false
+  },
+  "rollback_baseline": {
+    "prior_installed_files_matched": 17,
+    "prior_storage_keys_preserved": [
+      "v1_parameter_drafts",
+      "v1_session"
+    ],
+    "installation_state": "original package"
+  },
+  "screenshot_sha256": {
+    "spare-265-unsaved.png": "38480ec87a752d878b1974ddbdc20f1ebbcbcbf8594cc28e054eb086273f75e9",
+    "stock-100-mock-complete.png": "659e9671c92565477ed5e37facbebd292a2657729cf8bae55c04ce56b855c8f6"
+  }
+}

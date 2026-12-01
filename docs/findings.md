@@ -7,7 +7,10 @@ metadata reads with the existing Storage grant. Its stock Print screen
 provides the owner action. Moonraker job history only sees state changes
 that reach its subscription. The phase-specific observer uses the
 retained file-open responses and Klipper's SD-card work log as additional
-execution evidence. See the [Phase 3 qualification record](HELIX_ORCA_PHASE3.md).
+execution evidence. The pinned Windows nightly round-tripped the actual ASA
+context after its disposable machine preset used the nightly's two-entry
+junction deviation representation. The simulated 265°C choice edited only
+the active normal nozzle entry. See the [Phase 3 qualification record](HELIX_ORCA_PHASE3.md).
 
 ## Issue #17 paired Temperature proof
 

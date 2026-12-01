@@ -3,9 +3,9 @@
 ## In progress — Issue #18 Phase 3 Voron Temperature
 
 [Issue #18](https://github.com/bigstupid007/helix-orca-calibration/issues/18)
-tracks the one owner-started physical Temperature test. The
-[qualification record](HELIX_ORCA_PHASE3.md) identifies the outstanding
-Windows and exact-file gates.
+tracks the one owner-started physical Temperature test. The native Spare
+rehearsal and stock mock route passed. The installed build plate confirmation
+blocks the physical procedure. See the [qualification record](HELIX_ORCA_PHASE3.md).
 
 ## Validated — Issue #17 Phase 2 Temperature
 
