@@ -168,19 +168,8 @@ def spare_command(command, operation):
 
 
 def spare(run, operation):
-    script = SCRIPTS / "spare-phase2.ps1"
-    command = f"""
-$Known = Join-Path $env:LOCALAPPDATA 'HelixOrcaCalibration\\windows-access\\devbox_known_hosts'
-$Lines = & ssh.exe -o BatchMode=yes -o StrictHostKeyChecking=yes -o ClearAllForwardings=yes -o ('UserKnownHostsFile=' + $Known) dev@192.168.1.114 'cat {script}'
-if ($LASTEXITCODE -ne 0) {{ throw 'Could not read the pinned test helper.' }}
-$Text = ($Lines -join [char]10) + [char]10
-$Hash = [Security.Cryptography.SHA256]::Create()
-try {{
-    $Actual = [BitConverter]::ToString($Hash.ComputeHash([Text.Encoding]::UTF8.GetBytes($Text))).Replace('-','').ToLowerInvariant()
-}} finally {{ $Hash.Dispose() }}
-if ($Actual -cne '{digest(script)}') {{ throw 'The Phase 2 test helper digest differs.' }}
-& ([scriptblock]::Create($Text)) -Operation {operation} -Run {ps_quote(run)} -Checkout {ps_quote(ROOT)}
-"""
+    source = (SCRIPTS / "spare-phase2.ps1").read_text()
+    command = f"& {{\n{source}\n}} -Operation {operation} -Run {ps_quote(run)} -Checkout {ps_quote(ROOT)}"
     return spare_command(command, operation)
 
 
