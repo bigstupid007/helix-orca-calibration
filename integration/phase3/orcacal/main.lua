@@ -33,7 +33,8 @@ local function render()
     context:set(current and current.preset .. " · slot 1 · original " .. current.current .. "°C"
         or "Waiting for the disposable Voron preset")
     range_label:set(current and current.start .. "–" .. current["end"] .. "°C tower" or "")
-    file_label:set(run and run.file and ((phase ~= "ready" or fresh) and run.file or "") or "")
+    file_label:set(run and run.file
+        and phase ~= "verified" and ((phase ~= "ready" or fresh) and run.file or "") or "")
     if invalid_saved_run then
         status:set("The retained Phase 3 record is invalid. Preparation is closed.")
     elseif run and (phase == "ready" or phase == "complete") and (not fresh or not connected()) then
@@ -118,12 +119,14 @@ local function accept_ready(msg)
     if not metadata or metadata.filename ~= msg.file or metadata.size ~= msg.bytes
             or metadata.uuid ~= msg.metadata_uuid or metadata.modified ~= msg.modified
             or metadata.job_id ~= nil or not connected() or not IDLE[helix.printer.get("print_state")] then return end
-    if not same_job(msg) or (run.phase ~= "requested" and run.phase ~= "ready")
-            or (run.phase == "ready" and not same_file(msg)) then return end
+    if not same_job(msg) or (run.phase ~= "requested" and run.phase ~= "verified" and run.phase ~= "ready")
+            or (run.phase ~= "requested" and not same_file(msg)) then return end
     fresh_connection()
     if run.phase == "requested" then
         run.file, run.digest, run.bytes = msg.file, msg.digest, msg.bytes
         run.metadata_uuid, run.modified = msg.metadata_uuid, msg.modified
+        save("verified", "Waiting for the final file check before Print.")
+    elseif run.phase == "verified" and msg.owner_ready == true then
         save("ready", "Ready. In Print Files, select this exact file and use the printer's Print button.")
     else
         render()
@@ -133,7 +136,9 @@ end
 local function delivery(msg)
     if msg.value ~= run.value or msg.history_job_id ~= run.history_job_id then return end
     local text
-    if msg.live == true then
+    if msg.unchanged == true then
+        text = run.preset .. " already uses " .. run.value .. "°C."
+    elseif msg.live == true then
         text = run.preset .. " · " .. run.value .. "°C · last confirmed unsaved in Orca."
     elseif msg.live == false then
         text = "Orca received the result earlier. Its current unsaved edit is absent."
@@ -153,15 +158,15 @@ local function receive(agent, msg)
         return
     end
     if not same_job(msg) then return end
-    if phase == "ready" and (run.phase == "requested" or run.phase == "ready") then
+    if phase == "ready" and (run.phase == "requested" or run.phase == "verified" or run.phase == "ready") then
         accept_ready(msg)
-    elseif phase == "printing" and run.phase == "ready" and same_file(msg)
+    elseif phase == "printing" and (run.phase == "verified" or run.phase == "ready") and same_file(msg)
             and has_job_id(msg.history_job_id) then
         run.history_job_id = msg.history_job_id
         save("printing", "Moonraker identified the running Temperature print.")
     elseif phase == "complete" and same_file(msg) and has_job_id(msg.history_job_id)
             and msg.history_verified == true
-            and (run.phase == "ready" or run.phase == "printing" or run.phase == "complete") then
+            and (run.phase == "verified" or run.phase == "ready" or run.phase == "printing" or run.phase == "complete") then
         if run.history_job_id and run.history_job_id ~= msg.history_job_id then return end
         fresh_connection()
         if run.phase ~= "complete" then

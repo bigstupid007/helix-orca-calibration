@@ -380,7 +380,9 @@ class RoundTrip:
         if self.slots() != ready["origin_slots"] or self.target() != expected or self.snapshot() != origin:
             raise RuntimeError("The originating slot or preset settings changed. Result refused.")
         if str(value) == origin["edited"]["filament"][RESULT_KEY]:
-            raise RuntimeError("The selected value equals the original temperature. No edit applied.")
+            self.record(phase="unchanged", value=value, history_job_id=uid,
+                        message=f"{expected} already uses {value}°C.")
+            return self.publish(live=False)
 
         transaction = orca.host.preset.filament.begin_update(slot_number=ORIGIN_SLOT)
         if (
@@ -439,6 +441,8 @@ class RoundTrip:
             # Never replay a consumed result after cold restart. Its unsaved edit
             # disappears on discard/exit while the durable delivery receipt remains.
             return self.historical_status()
+        if self.journal and self.journal["phase"] == "unchanged":
+            return self.publish(live=False)
         return self.publish() if self.journal else "Waiting for a Temperature request from Helix."
 
     def historical_status(self):

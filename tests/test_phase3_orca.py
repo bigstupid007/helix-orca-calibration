@@ -110,3 +110,11 @@ class Phase3OrcaTests(unittest.TestCase):
         self.assertIn("unsaved edit is absent", self.proof.tick())
         self.assertEqual(self.snapshot, self.origin)
         self.tx.commit.assert_called_once()
+
+    def test_owner_can_choose_the_original_without_a_spurious_refusal(self):
+        result = dict(self.result, value=260)
+        self.assertIn("already uses 260°C", self.proof.apply(result))
+        self.begin.assert_not_called()
+        self.assertEqual(self.proof.journal["phase"], "unchanged")
+        self.assertEqual(self.proof.journal["history_job_id"], "00002C")
+        self.assertEqual(self.snapshot, self.origin)

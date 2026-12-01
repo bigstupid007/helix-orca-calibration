@@ -27,6 +27,8 @@ A verified return can change only the original slot's normal nozzle
 temperature. Saved settings and the original first-layer setting are checked
 after the edit. The preset edit remains unsaved. The journal consumes the
 return and distinguishes a historical acknowledgment from a live unsaved edit.
+If the best band is the original nozzle temperature, it records the owner's
+choice as already set without creating an unrelated edit.
 
 ## Physical Start gate
 

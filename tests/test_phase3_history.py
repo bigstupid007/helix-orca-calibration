@@ -1,7 +1,7 @@
 import hashlib
 import unittest
 
-from integration.phase3.history import JobIdentityError, OpenWitness, WorkWitness, qualify_file
+from integration.phase3.history import AwaitingStatus, JobIdentityError, OpenWitness, WorkWitness, qualify_file
 
 
 DATA = b"; native Orca export for identity tests\n"
@@ -71,6 +71,13 @@ class Phase3HistoryTests(unittest.TestCase):
     def test_complete_without_an_observed_start_cannot_bind(self):
         with self.assertRaisesRegex(JobIdentityError, "not observed running"):
             self.file.observe_start(listing(COMPLETE, PREVIOUS), COMPLETE_STATS, ACTIVE_METADATA)
+
+    def test_conflicting_sample_times_wait_for_same_job_to_converge(self):
+        with self.assertRaises(AwaitingStatus):
+            self.file.observe_start(listing(COMPLETE, PREVIOUS), PRINTING, ACTIVE_METADATA)
+        with self.assertRaises(AwaitingStatus):
+            self.complete(rows=listing(FRESH_JOB, PREVIOUS), direct=FRESH_JOB)
+        self.assertEqual(self.complete(), "00002B")
 
     def test_missing_live_metadata_link_waits_and_wrong_uid_refuses(self):
         self.assertIsNone(self.file.observe_start(listing(FRESH_JOB, PREVIOUS), PRINTING, READY_METADATA))

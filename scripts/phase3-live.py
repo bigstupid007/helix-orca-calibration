@@ -19,14 +19,15 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from integration.phase3.history import (
-    FILE_SUFFIX, MAX_FILE_SIZE, JobIdentityError, OpenWitness, QualifiedFile, WorkWitness, qualify_file,
+    AwaitingStatus, FILE_SUFFIX, MAX_FILE_SIZE, JobIdentityError, OpenWitness, QualifiedFile, WorkWitness,
+    qualify_file,
 )
 from integration.phase3.moonraker import IDLE, SCHEMA, MoonrakerError, Voron
 
 
 STATE = Path.home() / ".local/state/helix-orca-calibration/phase3"
 ARTIFACT_FIELDS = ("file", "digest", "bytes", "metadata_uuid", "modified")
-SCREENS = ("requested", "ready", "printing", "complete", "chosen", "done", "failed")
+SCREENS = ("requested", "verified", "ready", "printing", "complete", "chosen", "done", "failed")
 
 
 def load(path):
@@ -57,6 +58,8 @@ class Run:
     def __init__(self, path):
         self.path = path
         self.authority = load(path / "authority.json")
+        raw = json.dumps(self.authority, ensure_ascii=True, separators=(",", ":"), sort_keys=True).encode("ascii")
+        self.authority_sha256 = sha256(raw).hexdigest()
         session = self.authority["session"]
         start, end = self.authority["start"], self.authority["end"]
         if (self.authority["schema"] != SCHEMA or not re.fullmatch(r"[0-9a-f]{32}", session)
@@ -78,14 +81,17 @@ class Run:
         self.voron = Voron(self.authority["lan_address"], self.authority["hostname"], self.authority["moonraker"])
         self.journal = path / "journal.json"
         self.state = load(self.journal) if self.journal.exists() else {}
-        if self.state and not self.same_job(self.state):
+        self.unsettled_since = None
+        if self.state and (
+            not self.same_job(self.state) or self.state.get("authority_sha256") != self.authority_sha256
+        ):
             raise ValueError("The existing journal belongs to another session.")
 
     def same_job(self, record):
         return isinstance(record, dict) and all(record.get(k) == v for k, v in self.request.items())
 
     def record(self, **fields):
-        self.state = {**self.request, **self.state, **fields}
+        self.state = {**self.request, "authority_sha256": self.authority_sha256, **self.state, **fields}
         save(self.journal, self.state)
 
     def spare(self, screen=None, export=""):
@@ -156,8 +162,10 @@ class Run:
         proof = load(self.path / "preflight.json")
         native = self.state["native"]
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
         if (
-            not self.same_job(proof) or proof.get("candidate") != commit
+            not self.same_job(proof) or proof.get("candidate") != commit or dirty
+            or proof.get("authority_sha256") != self.authority_sha256
             or any(proof.get(k) != native[k] for k in ("file", "digest", "bytes"))
             or any(proof.get(key) is not True for key in (
                 "astra_review_passed", "actual_profiles_verified", "native_direct_stock_route_verified",
@@ -197,6 +205,21 @@ class Run:
         if self.voron.spool() != self.spool:
             raise JobIdentityError("The active Voron spool changed. Phase 3 is closed.")
 
+    def acknowledge(self, response, uid, value):
+        if not self.same_job(response) or response.get("phase") not in ("applied", "unchanged") or (
+            response.get("history_job_id") != uid or response.get("value") != value
+        ) or any(response.get(k) != self.state["artifact"][k] for k in ("file", "digest", "bytes")):
+            raise JobIdentityError("The native Orca acknowledgment does not identify the owner selection.")
+        self.event("applied", history_job_id=uid, value=value, live=response.get("live"),
+                   unchanged=response["phase"] == "unchanged")
+
+    def reconcile(self):
+        if self.state.get("phase") != "done":
+            raise RuntimeError("Only a completed return can be reconciled.")
+        response = self.spare()["record"]
+        self.acknowledge(response, self.state["completion_uid"], self.state["value"])
+        return "Rechecked the previously delivered edit without applying a result."
+
     def observe(self, screen):
         file = QualifiedFile(**self.state["fence"])
         stats = self.voron.status()
@@ -220,7 +243,7 @@ class Run:
         if not self.state.get("screen_ready"):
             if stats["state"] not in IDLE or metadata.get("job_id") is not None or witness.opens or work.starts:
                 raise JobIdentityError("A physical Start was seen before the screen's Ready receipt.")
-            if exact_screen and screen["phase"] == "ready":
+            if exact_screen and screen["phase"] == "verified":
                 self.record(screen_ready=True)
         if not started or stats["state"] in ("printing", "paused"):
             observed = file.observe_start(history, stats, metadata)
@@ -236,22 +259,26 @@ class Run:
                 return "The exact physical execution has a new Moonraker history ID."
             if stats["state"] in IDLE:
                 self.voron.status(idle=True)
-                self.event("ready")
+                self.event("ready", owner_ready=self.state.get("screen_ready") is True)
             return "Waiting for the owner's stock HelixScreen Print action."
         uid = file.confirm_completion(started, history, self.voron.job(started), stats, metadata,
                                       self.voron.file(file.name))
         if witness.opens != 1 or work.starts != 1:
             raise JobIdentityError("Klipper did not confirm one open and one execution.")
         if not witness.done or not work.finished or work.exit_position is None:
-            return "Waiting for the same SD-card execution's finish receipt."
+            raise AwaitingStatus("Waiting for the same SD-card execution's finish receipt.")
         if work.exit_position != file.size:
             raise JobIdentityError("Klipper's terminal byte position differs from the qualified artifact.")
         if not exact_screen:
             raise JobIdentityError("Helix and Moonraker disagree on the completed artifact.")
-        if screen["phase"] not in ("chosen", "done"):
+        if screen.get("history_job_id") not in (None, uid):
+            raise JobIdentityError("Helix recorded a different physical execution.")
+        if screen["phase"] in ("verified", "ready", "printing", "complete"):
             self.record(phase="complete", completion_uid=uid)
             self.event("complete", history_job_id=uid, history_verified=True)
             return "The same physical job completed. Waiting for the owner's temperature choice."
+        if screen["phase"] not in ("chosen", "done"):
+            raise JobIdentityError("Helix no longer permits a return for this Temperature run.")
         if (screen.get("history_job_id") != uid or screen.get("history_verified") is not True
                 or screen.get("completion") != file.name or type(screen.get("value")) is not int
                 or screen["value"] not in range(self.request["end"], self.request["start"] + 1, 5)):
@@ -266,12 +293,8 @@ class Run:
         phase = response["phase"]
         if phase in ("failed", "refused", "uncertain"):
             return self.block(str(response.get("message", "Orca refused the exact result."))[:250])
-        if phase == "applied":
-            if response.get("history_job_id") != uid or response.get("value") != screen["value"] or any(
-                response.get(k) != self.state["artifact"][k] for k in ("file", "digest", "bytes")
-            ):
-                raise JobIdentityError("The Orca acknowledgment does not match the owner selection.")
-            self.event("applied", history_job_id=uid, value=screen["value"], live=response.get("live"))
+        if phase in ("applied", "unchanged"):
+            self.acknowledge(response, uid, screen["value"])
             if screen["phase"] == "done":
                 self.record(phase="done", final=response, live_unsaved_confirmed=response.get("live") is True)
             return "Verified native Orca acknowledgment."
@@ -293,14 +316,23 @@ class Run:
         if phase is None:
             return self.prepare(screen)
         try:
-            return self.observe(screen)
+            message = self.observe(screen)
+        except AwaitingStatus as pending:
+            now = time.monotonic()
+            if self.unsettled_since is None:
+                self.unsettled_since = now
+            if now - self.unsettled_since > 20:
+                return self.block("The exact execution's read-only completion receipts did not converge.")
+            return str(pending)
         except JobIdentityError as error:
             return self.block(str(error))
+        self.unsettled_since = None
+        return message
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("watch", "publish"))
+    parser.add_argument("operation", choices=("watch", "publish", "reconcile"))
     parser.add_argument("--run", default="voron")
     parser.add_argument("--seconds", type=int, default=120)
     args = parser.parse_args()
@@ -313,6 +345,9 @@ def main():
         run = Run(path)
         if args.operation == "publish":
             print(run.publish(), flush=True)
+            return
+        if args.operation == "reconcile":
+            print(run.reconcile(), flush=True)
             return
         deadline = time.monotonic() + args.seconds
         previous = None

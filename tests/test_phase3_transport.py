@@ -20,7 +20,7 @@ class UploadOnlyTests(unittest.TestCase):
             "print_started": False,
             "print_queued": False,
         }
-        self.printer._request = Mock(side_effect=lambda *a, **k: json.dumps({"result": self.reply}).encode())
+        self.printer._request = Mock(side_effect=lambda *a, **k: json.dumps(self.reply).encode())
 
     def test_only_file_upload_with_explicit_print_false(self):
         self.assertEqual(self.printer.upload_only(FILE, CONTENT), self.reply)

@@ -147,7 +147,9 @@ class Voron:
         data = self._request("POST", "/server/files/upload", MAX_RESPONSE, b"".join(parts), {
             "Content-Type": f"multipart/form-data; boundary={boundary}",
         })
-        reply = json.loads(data)["result"]
+        # Moonraker's multipart UploadHandler writes the receipt at the top
+        # level. Its JSON-RPC/query endpoints use the usual result envelope.
+        reply = json.loads(data)
         item = reply["item"]
         if (
             item["path"] != filename or item["root"] != "gcodes" or item["size"] != len(content)

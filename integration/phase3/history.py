@@ -25,6 +25,10 @@ class JobIdentityError(ValueError):
     """The exact execution could not be established."""
 
 
+class AwaitingStatus(RuntimeError):
+    """Separate provider reads have not converged for the same identity."""
+
+
 def _uid(value):
     if not isinstance(value, str) or not JOB_UID.fullmatch(value) or int(value, 16) == 0:
         raise JobIdentityError("Invalid Moonraker job ID.")
@@ -213,10 +217,12 @@ class QualifiedFile:
         row = self._job(history)
         if row is None:
             return None
+        active = print_stats.get("state") in ACTIVE_STATES and print_stats.get("filename") == self.name
+        if row.get("status") == "completed" and active:
+            raise AwaitingStatus("Waiting for Klipper and Moonraker to agree that the observed execution ended.")
         if (
             row.get("status") != "in_progress"
-            or print_stats.get("state") not in ACTIVE_STATES
-            or print_stats.get("filename") != self.name
+            or not active
         ):
             raise JobIdentityError("The calibrated file was not observed running.")
         if metadata.get("job_id") is None:
@@ -231,6 +237,9 @@ class QualifiedFile:
         row = self._job(history)
         if row is None or row["job_id"] != started_uid or metadata.get("job_id") != started_uid:
             raise JobIdentityError("Completion does not match the observed execution.")
+        if (row.get("status") == "in_progress" and print_stats.get("state") == "complete"
+                and print_stats.get("filename") == self.name):
+            raise AwaitingStatus("Waiting for the observed execution's history entry to finish.")
         compared = ("job_id", "filename", "status", "start_time", "end_time", "print_duration", "metadata")
         if not isinstance(direct_job, dict) or any(direct_job.get(k) != row.get(k) for k in compared):
             raise JobIdentityError("Independent Moonraker history reads disagree.")
