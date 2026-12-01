@@ -13,9 +13,11 @@ EXPECTED_BANDS = [225, 220, 215]
 LAYER_Z = re.compile(rb";\s*(?:Z:|Z_HEIGHT:)\s*([0-9.]+)")
 HEATER = re.compile(rb"M10[49](?:\s|$)", re.IGNORECASE)
 HEATER_SETPOINT = re.compile(rb"(?:^|\s)[SR](-?[0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
-MOVEMENT = re.compile(rb"G0?[123](?:\s|$)", re.IGNORECASE)
+MOVEMENT = re.compile(rb"G0?[0-3](?:\s|$)", re.IGNORECASE)
+EXTRUDER_MODE = re.compile(rb"M8([23])(?:\s|$)", re.IGNORECASE)
+RESET_POSITION = re.compile(rb"G92(?:\s|$)", re.IGNORECASE)
 XY_AXIS = re.compile(rb"(?:^|\s)[XY]-?[0-9.]+", re.IGNORECASE)
-EXTRUSION = re.compile(rb"(?:^|\s)E([0-9]+(?:\.[0-9]+)?|\.[0-9]+)", re.IGNORECASE)
+EXTRUSION = re.compile(rb"(?:^|\s)E([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))", re.IGNORECASE)
 
 
 def inspect(path):
@@ -25,6 +27,8 @@ def inspect(path):
     temperatures = []
     printed_layers = {temperature: set() for temperature in EXPECTED_BANDS}
     temperature = None
+    extruder_position = 0.0
+    relative_extrusion = False
     for line in raw.splitlines():
         layer = LAYER_Z.match(line.strip())
         if layer:
@@ -39,10 +43,17 @@ def inspect(path):
                 "degrees_c": temperature,
                 "layer_z_mm": layer_z[-1] if layer_z else None,
             })
-        if layer_z and temperature in printed_layers and MOVEMENT.match(command) and XY_AXIS.search(command):
-            extrusion = EXTRUSION.search(command)
-            if extrusion and float(extrusion[1]) > 0:
-                printed_layers[temperature].add(layer_z[-1])
+        if mode := EXTRUDER_MODE.match(command):
+            relative_extrusion = mode[1] == b"3"
+        elif operand := EXTRUSION.search(command):
+            position = float(operand[1])
+            if RESET_POSITION.match(command):
+                extruder_position = position
+            elif MOVEMENT.match(command):
+                delta = position if relative_extrusion else position - extruder_position
+                extruder_position += delta
+                if delta > 0 and layer_z and temperature in printed_layers and XY_AXIS.search(command):
+                    printed_layers[temperature].add(layer_z[-1])
 
     # Startup may use a lower standby temperature before establishing the first
     # layer setpoint. Keep the final startup value and every nonzero layer value.

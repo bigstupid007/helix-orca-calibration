@@ -287,6 +287,23 @@ class ArtifactComparisonTests(unittest.TestCase):
             path.write_text(program)
         self.assertFalse(self.module.compare(self.native, self.plugin)["pass"])
 
+    def test_rejects_constant_or_retracting_absolute_extrusion(self):
+        prologue = "M82\nG92 E6\nG1 E10\n"
+        no_deposit = self.PRINTED.replace(" E1\n", " E10\n")
+        no_deposit = no_deposit.replace(" E2\n", " E10\n").replace(" E3\n", " E9\n")
+        for path in (self.native, self.plugin):
+            path.write_text(prologue + no_deposit)
+        report = self.module.compare(self.native, self.plugin)
+        self.assertFalse(report["pass"])
+        self.assertFalse(report["same_printed_bands"])
+
+    def test_relative_extrusion_with_retractions_and_position_reset(self):
+        program = self.PRINTED.replace(" E2\n", " E1\n").replace(" E3\n", " E1\n")
+        program = "M83\n" + program.replace("M104 S220\n", "M104 S220\nG92 E0\nG1 E-1\nG1 E1\n")
+        for path in (self.native, self.plugin):
+            path.write_text(program)
+        self.assertTrue(self.module.compare(self.native, self.plugin)["pass"])
+
     def test_rejects_different_toolpath(self):
         self.native.write_text(self.PRINTED)
         self.plugin.write_text(self.PRINTED.replace("G1 X5 Y6 E2", "G1 X9 Y6 E2"))
